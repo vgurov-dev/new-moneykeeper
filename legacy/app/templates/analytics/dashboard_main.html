@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+
+{% block head %}
+{{ super() }}
+<script src="{{ url_for('static', filename='charts3.js') }}"></script>
+<style>
+    .badge {
+        position: relative;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+    .badge:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+        z-index: 1000;
+    }
+    .badge::after {
+        content: attr(data-hint);
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        display: none;
+        z-index: 1000;
+        margin-bottom: 5px;
+    }
+    .badge:hover::after {
+        display: block;
+    }
+
+    .chart-container {
+        position: relative;
+        cursor: pointer;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .chart-container.expanded {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.95);
+        z-index: 9999;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chart-container.expanded canvas {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+    }
+
+    .chart-container.expanded .card {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: none;
+        background: transparent;
+        position: relative;
+    }
+
+    .chart-container.expanded .card-body {
+        height: 100%;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chart-container.expanded .card-title {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 10000;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 5px 10px;
+        border-radius: 4px;
+    }
+
+    .resize-handle {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 20px;
+        cursor: ew-resize;
+        z-index: 10000;
+        background: rgba(0, 0, 0, 0.05);
+        display: none;
+    }
+
+    .resize-handle:hover {
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .chart-container.expanded .resize-handle {
+        display: block;
+    }
+
+    .close-button {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(0, 0, 0, 0.1);
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 24px;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+        transition: all 0.2s ease;
+        z-index: 10000;
+    }
+
+    .chart-container.expanded .close-button {
+        display: flex;
+    }
+
+    .close-button:hover {
+        background: rgba(0, 0, 0, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="container mt-4">
+    <div class="page_header">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <h2>Dashboard</h2>
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <form action="{{ url_for('analytics.dashboard_select_date') }}">
+                    <div class="form-row">
+                        <div class="col">
+                            {{ form.month(class='custom-select form-control') }}
+                        </div>
+                        <div class="col">
+                            {{ form.year(class='custom-select form-control') }}
+                        </div>
+                        <div class="col">
+                            <input type="submit" class="form-control btn btn-primary" value="OK">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <a href="{{ url_for('analytics.dashboard_detailed_charts', month=form.month.data, year=form.year.data) }}" class="btn btn-light">К детальным графикам ❯</a>
+            </div>
+        </div>
+        <hr>
+    </div>
+    <div class="row">
+        <div class="col-lg-2 col-md-4 col-sm-12">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item {%if request.path == url_for('analytics.analytics_main')%} dashboard-active{%endif%}">Главная</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_detailed_charts')%} dashboard-active{%endif%}">Детальные графики</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_summary')%} dashboard-active{%endif%}">Аналитическая сводка</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_reports')%} dashboard-active{%endif%}">Отчеты</li>
+            </ul>
+        </div>
+        <div class="col-lg-10 col-md-8 col-sm-12">
+            <div class="row mt-3">
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="card text-white bg-success mb-3 animate__animated animate__fadeIn animate__faster">
+                        <div class="card-header text-center">Доходы</div>
+                        <div class="card-body">
+                            {% with stat_income = statistics.loc['Доход':'Доход'] %}
+                            <h5 class="card-title text-center">{{ stat_income['value'] |float|round(2)}}</h5>
+                            <div class="card-text">
+                                <p>В прошлом месяце:
+                                {% with income_last_m = stat_income['value_last_month'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if stat_income['diff_last_m'] |getfromnparr|float < 0 %}warning{%else%}income-success{%endif%}" data-hint="Absolute Value">{{income_last_m}}</span>
+                                {% endwith %}
+                                {% with income_last_m_diff = stat_income['diff_last_m'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if income_last_m_diff < 0%}warning{%else%}income-success{%endif%}" data-hint="Absolute Difference">{{income_last_m_diff}}</span>
+                                {% endwith %}
+                                {% with income_last_m_perc = stat_income['perc_last_m'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if income_last_m_perc < 0%}warning{%else%}income-success{%endif%}" data-hint="Percentage Difference">{{income_last_m_perc}}%</span>
+                                {% endwith %}
+                                </p>
+                                <p>Полгода назад:
+                                {% with income_6m_ago = stat_income['value_6m_ago'] |getfromnparr|float|round(2) %}
+                                <span class="badge badge-pill
+                                    badge-{%if stat_income['diff_6m_ago'] |getfromnparr|float < 0 %}warning{%else%}income-success{%endif%}">{{income_6m_ago}}</span>
+                                {% endwith %}
+                                {% with income_6m_ago_diff = stat_income['diff_6m_ago'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if income_6m_ago_diff < 0%}warning{%else%}income-success{%endif%}">
+                                        {{income_6m_ago_diff}}
+                                    </span>
+                                {% endwith %}
+                                {% with income_6m_ago_perc = stat_income['perc_6m_ago'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if income_6m_ago_perc < 0%}warning{%else%}income-success{%endif%}">
+                                        {{income_6m_ago_perc}}%
+                                    </span>
+                                {% endwith %}
+                                </p>
+                                <p>Год назад:
+                                {% with income_last_y = stat_income['value_last_year'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if stat_income['diff_last_y'] |getfromnparr|float < 0 %}warning{%else%}income-success{%endif%}" data-hint="Absolute Value">{{income_last_y}}</span>
+                                {% endwith %}
+                                {% with income_last_y_diff = stat_income['diff_last_y'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if income_last_y_diff < 0%}warning{%else%}income-success{%endif%}" data-hint="Absolute Difference">{{income_last_y_diff}}</span>
+                                {% endwith %}
+                                {% with income_last_y_perc = stat_income['perc_last_y'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if income_last_y_perc < 0%}warning{%else%}income-success{%endif%}" data-hint="Percentage Difference">{{income_last_y_perc}}%</span>
+                                {% endwith %}
+                                </p>
+                                <p>Среднее за год:
+                                {% with income_mean = stat_income['value_year_mean'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill
+                                        badge-{%if stat_income['diff_year_mean'] |getfromnparr|float < 0 %}warning{%else%}income-success{%endif%}">{{income_mean}}</span>
+                                {% endwith %}
+                                {% with income_mean_diff = stat_income['diff_year_mean'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if income_mean_diff < 0%}warning{%else%}income-success{%endif%}">
+                                        {{income_mean_diff}}
+                                    </span>
+                                {% endwith %}
+                                {% with income_mean_perc = stat_income['perc_year_mean'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if income_mean_perc < 0%}warning{%else%}income-success{%endif%}">
+                                        {{income_mean_perc}}%
+                                    </span>
+                                {% endwith %}
+                            </div>
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <div class="card text-white bg-danger mb-3 animate__animated animate__fadeIn animate__faster">
+                        <div class="card-header text-center">Расходы</div>
+                        <div class="card-body">
+                            {% with stat_cost = statistics.loc['Расход':'Расход'] %}
+                            <h5 class="card-title text-center">{{ stat_cost['value'] |getfromnparr|float|round(2) }}</h5>
+                            <div class="card-text">
+                                <p>В прошлом месяце:
+                                {% with cost_last_m = stat_cost['value_last_month'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if stat_cost['diff_last_m'] |getfromnparr|float > 0 %}warning{%else%}success{%endif%}" data-hint="Absolute Value">{{cost_last_m}}</span>
+                                {% endwith %}
+                                {% with cost_last_m_diff = stat_cost['diff_last_m'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if cost_last_m_diff > 0%}warning{%else%}success{%endif%}" data-hint="Absolute Difference">{{cost_last_m_diff}}</span>
+                                {% endwith %}
+                                {% with cost_last_m_perc = stat_cost['perc_last_m'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if cost_last_m_perc > 0%}warning{%else%}success{%endif%}" data-hint="Percentage Difference">{{cost_last_m_perc}}%</span>
+                                {% endwith %}
+                                </p>
+                                <p>Полгода назад:
+                               {% with cost_6m_ago = stat_cost['value_6m_ago'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill
+                                        badge-{%if stat_cost['diff_6m_ago'] |getfromnparr|float > 0 %}warning{%else%}success{%endif%}">{{cost_6m_ago}}</span>
+                                {% endwith %}
+                                {% with cost_6m_ago_diff = stat_cost['diff_6m_ago'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if cost_6m_ago_diff > 0%}warning{%else%}success{%endif%}">
+                                        {{cost_6m_ago_diff}}
+                                    </span>
+                                {% endwith %}
+                                {% with cost_6m_ago_perc = stat_cost['perc_6m_ago'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if cost_6m_ago_perc > 0%}warning{%else%}success{%endif%}">
+                                        {{cost_6m_ago_perc}}%
+                                    </span>
+                                {% endwith %}
+                                </p>
+                                <p>Год назад:
+                                {% with cost_last_y = stat_cost['value_last_year'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if stat_cost['diff_last_y'] |getfromnparr|float > 0 %}warning{%else%}success{%endif%}" data-hint="Absolute Value">{{cost_last_y}}</span>
+                                {% endwith %}
+                                {% with cost_last_y_diff = stat_cost['diff_last_y'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if cost_last_y_diff > 0%}warning{%else%}success{%endif%}" data-hint="Absolute Difference">{{cost_last_y_diff}}</span>
+                                {% endwith %}
+                                {% with cost_last_y_perc = stat_cost['perc_last_y'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if cost_last_y_perc > 0%}warning{%else%}success{%endif%}" data-hint="Percentage Difference">{{cost_last_y_perc}}%</span>
+                                {% endwith %}
+                                </p>
+                                <p>Среднее за год:
+                                {% with cost_mean = stat_cost['value_year_mean'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill
+                                        badge-{%if stat_cost['diff_year_mean'] |getfromnparr|float > 0 %}warning{%else%}success{%endif%}">{{cost_mean}}</span>
+                                {% endwith %}
+                                {% with cost_mean_diff = stat_cost['diff_year_mean'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if cost_mean_diff > 0%}warning{%else%}success{%endif%}">
+                                        {{cost_mean_diff}}
+                                    </span>
+                                {% endwith %}
+                                {% with cost_mean_perc = stat_cost['perc_year_mean'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if cost_mean_perc > 0%}warning{%else%}success{%endif%}">
+                                        {{cost_mean_perc}}%
+                                    </span>
+                                {% endwith %}
+                                </p>
+                            </div>
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    <div class="card text-white bg-info mb-3 animate__animated animate__fadeIn animate__faster">
+                        <div class="card-header text-center">Остаток</div>
+                        <div class="card-body">
+                            {% with stat_balance = statistics.loc['Остаток':'Остаток'] %}
+                            <h5 class="card-title text-center">{{ current_user.balance_for_month(form.year.data, form.month.data) }}</h5>
+                            <div class="card-text">
+                                <p>В прошлом месяце:
+                                {% with balance_last_m = stat_balance['value_last_month'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if stat_balance['diff_last_m'] |getfromnparr|float < 0 %}warning{%else%}success{%endif%}" data-hint="Absolute Value">{{balance_last_m}}</span>
+                                {% endwith %}
+                                {% with balance_last_m_diff = stat_balance['diff_last_m'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if balance_last_m_diff < 0%}warning{%else%}success{%endif%}" data-hint="Absolute Difference">{{balance_last_m_diff}}</span>
+                                {% endwith %}
+                                {% with balance_last_m_perc = stat_balance['perc_last_m'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if balance_last_m_perc < 0%}warning{%else%}success{%endif%}" data-hint="Percentage Difference">{{balance_last_m_perc}}%</span>
+                                {% endwith %}
+                                </p>
+                                <p>Полгода назад:
+                               {% with balance_6m_ago = stat_balance['value_6m_ago'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill
+                                        badge-{%if stat_balance['diff_6m_ago'] |getfromnparr|float < 0 %}warning{%else%}success{%endif%}">{{balance_6m_ago}}</span>
+                                {% endwith %}
+                                {% with balance_6m_ago_diff = stat_balance['diff_6m_ago'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if balance_6m_ago_diff < 0%}warning{%else%}success{%endif%}">
+                                        {{balance_6m_ago_diff}}
+                                    </span>
+                                {% endwith %}
+                                {% with balance_6m_ago_perc = stat_balance['perc_6m_ago'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if balance_6m_ago_perc < 0%}warning{%else%}success{%endif%}">
+                                        {{balance_6m_ago_perc}}%
+                                    </span>
+                                {% endwith %}
+                                </p>
+                                <p>Год назад:
+                                {% with balance_last_y = stat_balance['value_last_year'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if stat_balance['diff_last_y'] |getfromnparr|float < 0 %}warning{%else%}success{%endif%}" data-hint="Absolute Value">{{balance_last_y}}</span>
+                                {% endwith %}
+                                {% with balance_last_y_diff = stat_balance['diff_last_y'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if balance_last_y_diff < 0%}warning{%else%}success{%endif%}" data-hint="Absolute Difference">{{balance_last_y_diff}}</span>
+                                {% endwith %}
+                                {% with balance_last_y_perc = stat_balance['perc_last_y'] |getfromnparr|float|round(2) %}
+                                    <span class="badge badge-pill badge-{%if balance_last_y_perc < 0%}warning{%else%}success{%endif%}" data-hint="Percentage Difference">{{balance_last_y_perc}}%</span>
+                                {% endwith %}
+                                </p>
+                                <p class="invisible">Среднее за год</p>
+                            </div>
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    {% include 'analytics/charts/costs_structure.html' %}
+                </div>
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    {% include 'analytics/charts/incomes_vs_costs.html' %}
+                </div>
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    {% include 'analytics/charts/incomes_structure.html' %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

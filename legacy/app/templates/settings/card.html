@@ -1,0 +1,21 @@
+{% extends "settings/settings.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+{% from "_macros.html" import show_err %}
+
+{% block settings_content %}
+<form method="POST">
+    {{ es.form.hidden_tag() }}
+    {% for field in es.form_fields %}
+        {{es.form[field].label(class='mt-2')}}
+        {% if es.form[field].errors %}
+        {{ es.form[field](class='form-control is-invalid') }}
+        {{ show_err(es.form[field]) }}
+        {% else %}
+        {{ es.form[field](class='form-control') }}
+        {% endif %}
+    {% endfor %}
+    {{es.form.save(class='btn btn-success btn-sm mt-2')}}
+    <a href="{{url_for('main.settings')}}/{{es.type}}" class="btn btn-warning btn-sm mt-2">Отмена</a>
+    <a href="{{url_for('main.settings')}}/{{es.type}}/delete/{{es.item_id}}" class="btn btn-danger btn-sm mt-2">Удалить</a>
+</form> 
+{% endblock %}

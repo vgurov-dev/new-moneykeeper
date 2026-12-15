@@ -1,0 +1,9 @@
+---
+description: Vertical modules with router, service, repo; cross-module via other module service only.
+alwaysApply: true
+---
+
+- Place features under `app/modules/<name>/` with router, schemas, service, repo, models, deps.
+- Shared infra lives in `app/core/` only.
+- One module must not import another module's repo or models; call the other module's service.
+- New import-linter edges require an ADR per architect role.

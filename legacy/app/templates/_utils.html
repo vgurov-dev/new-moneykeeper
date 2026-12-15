@@ -1,0 +1,61 @@
+{% macro pagination_widget(pagination, endpoint, fragment='') %}
+<ul class="pagination justify-content-center">
+    <li{% if not pagination.has_prev %} class="page-item disabled"{% else %} class="page-item"{% endif %}>
+        <a href="{% if pagination.has_prev %}{{ url_for(endpoint, page=pagination.prev_num, **kwargs) }}{{ fragment }}{% else %}#{% endif %}" class="page-link">
+            &laquo;
+        </a>
+    </li>
+    {% for p in pagination.iter_pages() %}
+        {% if p %}
+            {% if p == pagination.page %}
+            <li class="active page-item">
+                <a href="{{ url_for(endpoint, page = p, **kwargs) }}{{ fragment }}" class="page-link">{{ p }}</a>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a href="{{ url_for(endpoint, page = p, **kwargs) }}{{ fragment }}" class="page-link">{{ p }}</a>
+            </li>
+            {% endif %}
+        {% else %}
+        <li class="disabled"><a href="#" class="page-link">&hellip;</a></li>
+        {% endif %}
+    {% endfor %}
+    <li{% if not pagination.has_next %} class="disabled"{% endif %}>
+        <a href="{% if pagination.has_next %}{{ url_for(endpoint, page=pagination.next_num, **kwargs) }}{{ fragment }}{% else %}#{% endif %}" class="page-link">
+            &raquo;
+        </a>
+    </li>
+</ul>
+
+{% endmacro %}
+
+{% macro pagination_widget_w_link(pagination, link) %}
+<ul class="pagination justify-content-center">
+    <li{% if not pagination.has_prev %} class="page-item disabled"{% else %} class="page-item"{% endif %}>
+        <a href="{% if pagination.has_prev %}{{ link+'?page='+pagination.prev_num|string }}{% else %}#{% endif %}" class="page-link">
+            &laquo;
+        </a>
+    </li>
+    {% for p in pagination.iter_pages() %}
+        {% if p %}
+            {% if p == pagination.page %}
+            <li class="active page-item">
+                <a href="{{link+'?page='+p|string}}" class="page-link">{{ p }}</a>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a href="{{link+'?page='+p|string}}" class="page-link">{{ p }}</a>
+            </li>
+            {% endif %}
+        {% else %}
+        <li class="disabled"><a href="#" class="page-link">&hellip;</a></li>
+        {% endif %}
+    {% endfor %}
+    <li{% if not pagination.has_next %} class="disabled"{% endif %}>
+        <a href="{% if pagination.has_next %}{{ link+'?page='+pagination.next_num|string }}{% else %}#{% endif %}" class="page-link">
+            &raquo;
+        </a>
+    </li>
+</ul>
+
+{% endmacro %}

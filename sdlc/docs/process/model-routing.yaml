@@ -1,0 +1,28 @@
+presets:
+  cloud-pro-lean:
+    description: Default lean preset for cloud agents
+    agents:
+      pipeline-orchestrator: composer-2.5[fast=false]
+      spec-author: grok-4.7[reasoning_effort=high,fast=false]
+      spec-gate: grok-4.7[reasoning_effort=high,fast=false]
+      architect: grok-4.7[reasoning_effort=high,fast=false]
+      backend-dev: composer-2.5[fast=false]
+      test-author: composer-2.5[fast=false]
+      infra-author: composer-2.5[fast=false]
+      code-gate: grok-4.7[reasoning_effort=high,fast=false]
+      acceptance-gate: grok-4.7[reasoning_effort=high,fast=false]
+      skill-factory: composer-2.5[fast=false]
+  cloud-pro-balanced:
+    description: Higher reasoning models on implementation gates
+    agents:
+      pipeline-orchestrator: grok-4.7[reasoning_effort=high,fast=false]
+      spec-author: grok-4.7[reasoning_effort=high,fast=false]
+      spec-gate: grok-4.7[reasoning_effort=high,fast=false]
+      architect: grok-4.7[reasoning_effort=high,fast=false]
+      backend-dev: grok-4.7[reasoning_effort=high,fast=false]
+      test-author: composer-2.5[fast=false]
+      infra-author: composer-2.5[fast=false]
+      code-gate: grok-4.7[reasoning_effort=high,fast=false]
+      acceptance-gate: grok-4.7[reasoning_effort=high,fast=false]
+      skill-factory: composer-2.5[fast=false]
+default_preset: cloud-pro-lean

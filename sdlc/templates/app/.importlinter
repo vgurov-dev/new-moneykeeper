@@ -1,0 +1,10 @@
+[importlinter]
+root_package = app
+
+[importlinter:contract:core-isolated]
+name = Core isolated from modules
+type = forbidden
+source_modules =
+    app.core
+forbidden_modules =
+    app.modules

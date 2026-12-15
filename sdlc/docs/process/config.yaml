@@ -1,0 +1,9 @@
+kit_name: sdlc-python-fastapi
+default_preset: cloud-pro-lean
+env_allowed:
+  - dev
+  - stand
+default_env_kind: dev
+base_branch: main
+profile_file: project-profile.yaml
+profile_example: project-profile.example.yaml

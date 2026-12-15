@@ -1,0 +1,26 @@
+{% with today_trns = current_user.today_transactions(form.group_goods) %}
+{% if today_trns %}
+<hr>
+<div class="container">
+    <h4>Добавили сегодня</h4>
+    <div class="table-responsive-sm">
+        <table class="table">
+            {% for trn in today_trns %}
+            <tr>
+                <td>{{ trn.purchase.name }}</td>
+                <td>{{ trn.value }}</td>
+                <td>{{ trn.transaction_date }}</td>
+                <td>{{ moment(trn.loading_date).fromNow() }}</td>
+                <td>
+                    <a class="card-link" href="{{ url_for('.edit_trn', transaction_id=trn.id) }}"><i class="fas fa-pen"></i></a>
+                </td>
+                <td>
+                    <a class="card-link" href="{{ url_for('.delete_trn', transaction_id=trn.id) }}"><i class="fas fa-trash-alt"></i></a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endwith %}

@@ -1,0 +1,84 @@
+[project]
+name = "example-api"
+version = "0.1.0"
+description = "Neutral FastAPI template from SDLC kit"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.32.0",
+  "pydantic>=2.10.0",
+  "pydantic-settings>=2.6.0",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "aiosqlite>=0.20.0",
+  "alembic>=1.14.0",
+  "structlog>=24.4.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28.0",
+  "ruff>=0.8.0",
+  "pyright>=1.1.389",
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.24.0",
+  "pytest-cov>=6.0.0",
+  "pytest-xdist>=3.6.0",
+  "import-linter>=2.1",
+  "deptry>=0.21.0",
+  "pip-audit>=2.7.3",
+  "respx>=0.21.0",
+  "time-machine>=2.16.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "ASYNC"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"app/**/router.py" = ["B008"]
+"app/**/deps.py" = ["B008"]
+
+[tool.pyright]
+include = ["app"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["app"]
+
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "core independent of modules"
+type = "forbidden"
+source_modules = ["app.core"]
+forbidden_modules = ["app.modules"]
+
+[[tool.importlinter.contracts]]
+name = "modules do not import other module repos"
+type = "forbidden"
+source_modules = ["app.modules.*"]
+forbidden_modules = [
+  "app.modules.*.repo",
+  "app.modules.*.models",
+]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["uvicorn"]
+
+[tool.uv]
+package = false

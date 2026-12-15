@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block page_content %}
+<!-- calendar -->
+<div class="month month-{% if not current_user.is_successful_period(calendar.month, calendar.year) %}fail{%- else %}success{%- endif %}">
+	<div class="cal-panel row jumbotron shadow">
+		<div class="col-sm-8">
+            <form action method="POST" class="form" role="form">
+			    <div id="dateSelGr" class="float-right input-group pl-3 m-3">
+					<div class="input-group-prepend shadow">
+						<label class="input-group-text">
+							<i class="far fa-calendar-alt"></i>
+						</label>
+					</div>
+					<div id="dateSelector" class="shadow">
+						{{ form.csrf_token }}
+						{{ form.month(class='custom-select form-control') }}
+						{{ form.year(class='custom-select form-control') }}
+					</div>
+					<div class="shadow input-group-append">
+						{{ form.submit(class='btn btn-primary', id='btnSubmt') }}
+					</div>
+				</div>
+            </form>
+		</div>
+		<div class="row">
+			<div class="btn-group col-lg-6 col-sm-12">
+				<button class="btn btn-success float-right ml-3 mb-3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" type="button"><i class="fas fa-plus"></i> Новый доход</button>
+				<div class="dropdown-menu">
+					{% for gg in current_user.incomes_group_goods() %}
+					<a class="dropdown-item" data-toggle="tooltip" title="{{ gg.description }}"
+					   href="{{ url_for('.add_transaction', group_goods_id=gg.id) }}">{{ gg.name }}</a>
+					{% endfor %}
+				</div>
+			</div>
+			<div class="btn-group col-lg-6 col-sm-12">
+				<button class="btn btn-danger float-right ml-3 mb-3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" type="button"><i class="fas fa-minus"></i> Новый расход</button>
+				<div class="dropdown-menu">
+					{% for gg in current_user.costs_group_goods() %}
+					<a class="dropdown-item" data-toggle="tooltip" title="{{ gg.description }}" href="{{ url_for('.add_transaction', group_goods_id=gg.id) }}">{{ gg.name }}</a>
+					{% endfor %}
+				</div>
+			</div>
+		</div>
+	</div>
+	<ul class="pt-3 mt-3">
+        <li><a class="prev" href="{{ url_for('.trn_maintain_select_date', month=calendar.prev_month_last_date.month, year=calendar.prev_month_last_date.year) }}">&#10094;</a></li>
+		<li><a class="next" href="{{ url_for('.trn_maintain_select_date', month=calendar.next_month_first_date.month, year=calendar.next_month_first_date.year) }}">&#10095;</a></li>
+        <li><span id="trn_month">{{ calendar.get_rus_month(form.month.data) }}</span><br>
+		  <span id="trn_year" style="font-size:18px">{{ form.year.data }}</span>
+		</li>
+	</ul>
+	<div class="row">
+		<div class="plusmonth col-sm-6 text-center">
+			<p>Общий доход: <span class="">{{ current_user.incomes_for_month(calendar.month, calendar.year) }}</span></p>
+		</div>
+		<div class="minusmonth col-sm-6 text-center">
+			<p>Общий расход: <span class="">{{ current_user.costs_for_month(calendar.month, calendar.year) }}</span></p>
+		</div>
+	</div>
+</div>
+
+<ul class="weekdays shadow">
+    {% for weekday in calendar.days %}
+        <li>{{ weekday }}</li>
+    {% endfor %}
+</ul>
+
+<ul class="days shadow">
+    {% for transaction in transactions %}
+		{% if transaction.day != 0 %}
+			<li class="day-container">
+				<a href="{{ url_for('.trn_maintaining_by_date', year=form.year.data, month=form.month.data, day=transaction.day)}}">
+					<p>{{ transaction.day }}</p>
+					<div class="daysums">
+						<p class="plus">{%if transaction.income|length > 0 %}{{transaction.income[0]}}{%else%}0{%endif%}</p>
+						<p class="minus">{%if transaction.cost|length > 0 %}{{transaction.cost[0]}}{%else%}0{%endif%}</p>
+					</div>
+				</a>
+			</li>
+		{% else %}
+			<li class="day-disabled"></li>
+		{% endif %}
+    {% endfor %}
+</ul>
+
+{% endblock %}

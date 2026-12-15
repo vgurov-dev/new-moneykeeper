@@ -1,0 +1,6 @@
+{
+  "snapshot": "POPULATED_FROM_ENVIRONMENT",
+  "terminals": [],
+  "install": "bash .cursor/scripts/install.sh",
+  "start": "echo \"SDLc kit ready\""
+}

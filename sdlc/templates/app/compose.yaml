@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ENV_KIND: dev
+      DATABASE_URL: sqlite+aiosqlite:///./data/dev.db
+      RUN_MIGRATIONS: "1"
+      WEB_CONCURRENCY: "${WEB_CONCURRENCY:-1}"
+    volumes:
+      - api-data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  api-data:

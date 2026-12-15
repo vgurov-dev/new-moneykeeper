@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+{% from "_macros.html" import show_err %}
+
+{% block page_content %}
+<div class="container mt-4">
+    <div class="page-header">
+        <h4>Изменить транзакцию от {{ moment(form.date.data).format('LL') }}</h4>
+    </div>
+    <div class="col-lg-12">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="form-row m-auto">
+                <div class="col-lg-4 col-md-4 col-sm-12 mb-3">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="fas fa-cash-register"></i>
+                            </span>
+                        </div>
+                        {% if form.purchase.errors %}
+                        {{ form.purchase(class='form-control is-invalid') }}
+                        {{ show_err(form.purchase) }}
+                        {% else %}
+                        {{ form.purchase(class='form-control') }}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-12 mb-3">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="far fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                        {% if form.date.errors %}
+                        {{ form.date(class='form-control is-invalid', placeholder='Дата') }}
+                        {{ show_err(form.date) }}
+                        {% else %}
+                        {{ form.date(class='form-control', placeholder='Дата') }}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-12 mb-3">
+                    <div class=" is-invalid input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="fas fa-dollar-sign"></i>
+                            </span>
+                        </div>
+                        {% if form.value.errors %}
+                        {{ form.value(class='form-control is-invalid', placeholder='Сумма') }}
+                        {{ show_err(form.value) }}
+                        {% else %}
+                        {{ form.value(class='form-control', placeholder='Сумма') }}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="form-row m-auto">
+                <div class="col-lg-4 col-md-4 col-sm-12">
+                {{ form.submit(class='form-control btn btn-primary mb-2', value='Сохранить') }}
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-12">
+                    <a href="{{ url_for('.add_transaction', group_goods_id=form.group_goods.id) }}" class="form-control btn btn-warning mb-2">Отмена</a>
+                </div>
+                <div class="col-lg-4 col-md-4 col-sm-12">
+                    <a href="{{ url_for('.delete_trn', transaction_id=form.trn.id) }}" class="form-control btn btn-danger mb-2">Удалить</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

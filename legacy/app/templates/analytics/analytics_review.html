@@ -1,0 +1,500 @@
+{% extends 'base.html' %}
+
+{% block head %}
+{{ super() }}
+<script src="{{ url_for('static', filename='charts3.js') }}"></script>
+<style>
+    .sum-panel {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background-color: #0d6efd; /* Bootstrap primary color */
+        color: white;
+        padding: 15px 20px;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease-in-out;
+    }
+    .sum-panel.visible {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transform: translateY(0);
+    }
+    .sum-panel.hidden {
+        transform: translateY(100%);
+    }
+    .selectable-row {
+        cursor: pointer;
+    }
+    .selectable-row.selected {
+        background-color: rgba(13, 110, 253, 0.1) !important;
+    }
+    .sum-panel .close-btn {
+        color: white;
+        cursor: pointer;
+        font-size: 1.2em;
+        padding: 0 10px;
+    }
+    .sum-panel .close-btn:hover {
+        opacity: 0.8;
+    }
+    .sum-panel .sum-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .sum-panel .sum-label {
+        font-weight: 500;
+    }
+    .sum-panel .sum-value {
+        font-size: 1.2em;
+        font-weight: 600;
+    }
+    .sum-panel .sum-count {
+        font-weight: 600;
+        color: #fff;
+        background-color: rgba(255, 255, 255, 0.2);
+        padding: 2px 8px;
+        border-radius: 12px;
+    }
+    .sum-panel .sum-separator {
+        color: rgba(255, 255, 255, 0.5);
+        margin: 0 5px;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<!-- Sum Panel -->
+<div id="sumPanel" class="sum-panel">
+    <div class="sum-info">
+        <span class="sum-label">Selected:</span>
+        <span class="sum-count" id="selectedCount">0</span>
+        <span class="sum-label">items</span>
+        <span class="sum-separator">|</span>
+        <span class="sum-label">Total:</span>
+        <span class="sum-value" id="selectedSum">0</span>
+    </div>
+    <div class="close-btn" onclick="clearSelection()">×</div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <h2>Аналитическая сводка</h2>
+        </div>
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <form>
+                <div class="form-row">
+                    <div class="col">
+                        {{ form_m_y.month(class='custom-select form-control') }}
+                    </div>
+                    <div class="col">
+                        {{ form_m_y.year(class='custom-select form-control') }}
+                    </div>
+                    <div class="col">
+                        <input type="submit" class="form-control btn btn-primary" value="OK">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <a href="{{ url_for('analytics.dashboard_detailed_charts', month=calendar.month, year=calendar.year) }}" class="btn btn-light">❮ К Детальным графикам</a>
+            <a href="{{ url_for('analytics.dashboard_reports', month=calendar.month, year=calendar.year) }}" class="btn btn-light">К Отчетам ❯</a>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-lg-2 col-md-4 col-sm-12">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item {%if request.path == url_for('analytics.analytics_main')%} dashboard-active{%endif%}">Главная</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_detailed_charts')%} dashboard-active{%endif%}">Детальные графики</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_summary')%} dashboard-active{%endif%}">Аналитическая сводка</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_reports')%} dashboard-active{%endif%}">Отчеты</li>
+            </ul>
+        </div>
+        <div class="col-lg-10 col-md-8 col-sm-12">
+            <div class="container">
+                <div class="row mt-3">
+                    <div class="col-lg-6 col-md-12 col-sm-12">
+                        <div class="card text-dark bg-default mb-3 animate__animated animate__fadeIn animate__faster">
+                            <div class="card-header text-center">Сводка по доходам</div>
+                            <div class="card-body">
+                                <canvas id="incomesChartPreview" height="1" width="1"></canvas>
+                                <a class="btn btn-default float-right" href="{{ url_for('analytics.dashboard_summary_full', year=calendar.year, month=calendar.month) }}#income">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-12 col-sm-12">
+                        <div class="card text-dark bg-default mb-3 animate__animated animate__fadeIn animate__faster">
+                            <div class="card-header text-center">Сводка по расходам</div>
+                            <div class="card-body">
+                                <canvas id="costsChartPreview" height="1" width="1"></canvas>
+                                <a class="btn btn-default float-right" href="{{ url_for('analytics.dashboard_summary_full', year=calendar.year, month=calendar.month) }}#costs">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-lg-6 col-md-12 col-sm-12 d-flex align-items-stretch">
+                        <div class="card text-dark bg-default mb-3 animate__animated animate__fadeIn animate__faster">
+                            <div class="card-header text-center">Топ 10 траназакций (доходов)</div>
+                            <div class="card-body">
+                                <table class="table-hover">
+                                        <tr class="text-center">
+                                            <th scope="col"><i class="fas fa-shopping-cart"></i></th>
+                                            <th scope="col"><i class="fas fa-calendar-day"></i></th>
+                                            <th scope="col"><i class="fas fa-dollar-sign"></i></th>
+                                        </tr>
+                                        {% for trn in top_purchases.general.income %}
+                                        <tr>
+                                            <td class="p-1">{{ trn.purchase.name }}</td>
+                                            <td class="p-1">
+                                                {% with trn_date = trn.transaction_date %}
+                                                <a class="text-dark" href="{{ url_for('main.trn_maintaining_by_date', year=trn_date.year, month=trn_date.month, day=trn_date.day ) }}">
+                                                {{ moment(trn_date).format('dddd LL') }}
+                                                </a>
+                                                {% endwith %}
+                                            </td>
+                                            <td class="p-1">{{ trn.value }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </table>
+                                <a class="btn btn-default float-right">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-12 col-sm-12 d-flex align-items-stretch">
+                        <div class="card text-dark bg-default mb-3 animate__animated animate__fadeIn animate__faster">
+                            <div class="card-header text-center">Топ 10 траназакций (расходов)</div>
+                            <div class="card-body">
+                                <table class="table-hover">
+                                    <tr class="text-center">
+                                        <th scope="col"><i class="fas fa-shopping-cart"></i></th>
+                                        <th scope="col"><i class="fas fa-calendar-day"></i></th>
+                                        <th scope="col"><i class="fas fa-dollar-sign"></i></th>
+                                    </tr>
+                                    {% for trn in top_purchases.general.costs %}
+                                    <tr>
+                                        <td class="p-1">{{ trn.purchase.name }}</td>
+                                        <td class="p-1">
+                                            {% with trn_date = trn.transaction_date %}
+                                            <a class="text-dark" href="{{ url_for('main.trn_maintaining_by_date', year=trn_date.year, month=trn_date.month, day=trn_date.day ) }}">
+                                            {{ moment(trn_date).format('dddd LL') }}
+                                            </a>
+                                            {% endwith %}
+                                        </td>
+                                        <td class="p-1">{{ trn.value }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </table>
+                                <a class="btn btn-default float-right">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-lg-6 col-md-12 col-sm-12 d-flex align-items-stretch">
+                            <div class="card text-dark bg-default mb-3 animate__animated animate__fadeIn animate__faster" style="width: 30rem;">
+                                <div class="card-header text-center">Топ 10 обязательных расходов</div>
+                                <div class="card-body">
+                                    <table class="table-hover">
+                                        <tr class="text-center">
+                                            <th scope="col"><i class="fas fa-shopping-cart"></i></th>
+                                            <th scope="col"><i class="fas fa-dollar-sign"></i></th>
+                                        </tr>
+                                        {% for trn in top_purchases.useful.costs %}
+                                        <tr>
+                                            <td class="p-1">{{ trn.purchase_name }}</td>
+                                            <td class="p-1">{{ trn.trn_sum }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </table>
+                                    <a class="btn btn-default float-right" href="{{ url_for('analytics.dashboard_summary_full', mode='priors', month=calendar.month, year=calendar.year) }}#costs">Подробнее</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-md-12 col-sm-12 d-flex align-items-stretch">
+                            <div class="card text-dark bg-default mb-3 animate__animated animate__fadeIn animate__faster" style="width: 30rem;">
+                                <div class="card-header text-center">Топ 10 необязательных расходов</div>
+                                <div class="card-body align-items-stretch">
+                                    <table class="table-hover">
+                                        <tr class="text-center">
+                                            <th scope="col"><i class="fas fa-shopping-cart"></i></th>
+                                            <th scope="col"><i class="fas fa-dollar-sign"></i></th>
+                                        </tr>
+                                        {% for trn in top_purchases.useless.costs %}
+                                        <tr>
+                                            <td class="p-1">{{ trn.purchase_name }}</td>
+                                            <td class="p-1">{{ trn.trn_sum }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </table>
+                                    <a class="btn btn-default float-right" href="{{ url_for('analytics.dashboard_summary_full', mode='priors', month=calendar.month, year=calendar.year) }}#costs">Подробнее</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-lg-6 col-sm-12 col-md-12 d-flex align-items-stretch mb-3">
+                            <div class="card text-dark bg-default animate__animated animate__fadeIn animate__faster" style="width: 30rem;">
+                                <div class="card-header text-center">Топ 10 важных доходов</div>
+                                <div class="card-body">
+                                    <table class="table-hover">
+                                        <tr class="text-center">
+                                            <th scope="col"><i class="fas fa-shopping-cart"></i></th>
+                                            <th scope="col"><i class="fas fa-dollar-sign"></i></th>
+                                        </tr>
+                                        {% for trn in top_purchases.useful.income %}
+                                        <tr>
+                                            <td class="p-1">{{ trn.purchase_name }}</td>
+                                            <td class="p-1">{{ trn.trn_sum }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </table>
+                                    <a class="btn btn-default float-right" href="{{ url_for('analytics.dashboard_summary_full', mode='priors', month=calendar.month, year=calendar.year) }}#income">Подробнее</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 col-sm-12 col-md-12 d-flex align-items-stretch mb-3">
+                            <div class="card text-dark bg-default animate__animated animate__fadeIn animate__faster" style="width: 30rem;">
+                                <div class="card-header text-center">Топ 10 второстепенных доходов</div>
+                                <div class="card-body">
+                                    <table class="table-hover">
+                                        <tr class="text-center">
+                                            <th scope="col"><i class="fas fa-shopping-cart"></i></th>
+                                            <th scope="col"><i class="fas fa-dollar-sign"></i></th>
+                                        </tr>
+                                        {% for trn in top_purchases.useless.income %}
+                                        <tr>
+                                            <td class="p-1">{{ trn.purchase_name }}</td>
+                                            <td class="p-1">{{ trn.trn_sum }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </table>
+                                    <a class="btn btn-default float-right" href="{{ url_for('analytics.dashboard_summary_full', mode='priors', month=calendar.month, year=calendar.year) }}#income">Подробнее</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Get Random
+    function getRandomIntInclusive(min, max) {
+        min = Math.ceil(min);
+        max = Math.floor(max);
+        return Math.floor(Math.random() * (max - min + 1)) + min; //Максимум и минимум включаются
+    }
+
+    // Colors for Chart Js
+    const COLORS = ['rgb(75, 192, 192)', 'rgb(255, 205, 86)', 'rgb(255, 159, 64)', 'rgb(54, 162, 235)', 
+    'rgb(153, 102, 255)', 'rgb(201, 203, 207)', 'rgb(255, 99, 132)', 'rgb(179, 224, 255)', 'rgb(102, 255, 102)', 
+    'rgb(51, 0, 153)', 'rgb(204, 255, 102)'];
+
+    const data = JSON.parse({{charts_preview | tojson}});
+    const income_data = data.income;
+    try {
+        var colorsInd = 0, 
+            colorsLen = COLORS.length - 1;
+
+        income_data['datasets'].forEach(element => {
+            element.backgroundColor = COLORS[colorsInd]
+            if (colorsInd == colorsLen) {
+                colorsInd = 0
+            } else {
+                colorsInd++;
+            }  
+        });
+    } catch {
+
+    }
+    const configChartIncomes = {
+        type: 'bar',
+        data: income_data,
+        options: {
+            plugins: {
+                title: {
+                    display: false,
+                    text: 'Сводка по доходам'
+                },
+            },
+            responsive: true,
+            scales: {
+                x: {
+                stacked: true,
+                },
+                y: {
+                    stacked: true
+                }
+            }
+        }
+    };
+
+    var ctxIncomeChartPreview = document.getElementById('incomesChartPreview').getContext('2d');
+    var incomeChartPreview = new Chart(ctxIncomeChartPreview, configChartIncomes);
+
+    const costs_data = data.costs;
+    try {
+        costs_data['datasets'].forEach(element => {
+            element.backgroundColor = COLORS[colorsInd]
+            if (colorsInd == colorsLen) {
+                colorsInd = 0
+            } else {
+                colorsInd++;
+            }  
+        });
+    } catch {
+
+    }
+
+    const configChartCosts = {
+        type: 'bar',
+        data: costs_data,
+        options: {
+            plugins: {
+                title: {
+                    display: false,
+                    text: 'Сводка по расходам'
+                },
+            },
+            responsive: true,
+            scales: {
+                x: {
+                stacked: true,
+                },
+                y: {
+                    stacked: true
+                }
+            }
+        }
+    };
+
+    var ctxCostsChartPreview = document.getElementById('costsChartPreview').getContext('2d');
+    var costsChartPreview = new Chart(ctxCostsChartPreview, configChartCosts);
+
+    // Row selection functionality
+    let selectedRows = new Set();
+    let selectedSum = 0;
+
+    function updateSumPanel() {
+        const sumPanel = document.getElementById('sumPanel');
+        const sumElement = document.getElementById('selectedSum');
+        const countElement = document.getElementById('selectedCount');
+        
+        if (selectedRows.size > 0) {
+            sumPanel.classList.add('visible');
+            sumElement.textContent = selectedSum.toFixed(2);
+            countElement.textContent = selectedRows.size;
+        } else {
+            sumPanel.classList.remove('visible');
+        }
+    }
+
+    function toggleRowSelection(row) {
+        try {
+            if (!row || !row.cells || row.cells.length < 2) return;
+            
+            // Get the table type to determine which cell contains the value
+            const table = row.closest('table');
+            if (!table) return;
+            
+            const tableType = table.getAttribute('data-table-type');
+            const valueCellIndex = (tableType === 'required-costs' || tableType === 'optional-costs') ? 1 : 2;
+            
+            const valueText = row.cells[valueCellIndex].textContent;
+            if (!valueText) return;
+            
+            const value = parseFloat(valueText);
+            if (isNaN(value)) return;
+            
+            if (row.classList.contains('selected')) {
+                row.classList.remove('selected');
+                selectedRows.delete(row);
+                selectedSum -= value;
+            } else {
+                row.classList.add('selected');
+                selectedRows.add(row);
+                selectedSum += value;
+            }
+            
+            updateSumPanel();
+        } catch (error) {
+            console.error('Error toggling row selection:', error);
+        }
+    }
+
+    function clearSelection() {
+        selectedRows.forEach(row => {
+            row.classList.remove('selected');
+        });
+        selectedRows.clear();
+        selectedSum = 0;
+        updateSumPanel();
+    }
+
+    // Add click handlers to rows
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            // Add escape key handler
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    clearSelection();
+                }
+            });
+
+            // Find tables by their headers
+            const tableHeaders = {
+                'Топ 10 траназакций (доходов)': 'income-transactions',
+                'Топ 10 траназакций (расходов)': 'costs-transactions',
+                'Топ 10 обязательных расходов': 'required-costs',
+                'Топ 10 необязательных расходов': 'optional-costs'
+            };
+
+            // Add data attributes to tables for easier selection
+            const headers = document.querySelectorAll('.card-header');
+            if (!headers || headers.length === 0) {
+                console.warn('No card headers found');
+                return;
+            }
+
+            headers.forEach(header => {
+                if (!header || !header.textContent) return;
+                
+                const headerText = header.textContent.trim();
+                if (tableHeaders[headerText]) {
+                    const card = header.closest('.card');
+                    if (!card) return;
+                    
+                    const table = card.querySelector('table');
+                    if (table) {
+                        table.setAttribute('data-table-type', tableHeaders[headerText]);
+                    }
+                }
+            });
+
+            // Add click handlers to all tables with data-table-type attribute
+            const tables = document.querySelectorAll('table[data-table-type]');
+            if (!tables || tables.length === 0) {
+                console.warn('No tables found with data-table-type attribute');
+                return;
+            }
+
+            tables.forEach(table => {
+                const rows = table.querySelectorAll('tr:not(:first-child)');
+                rows.forEach(row => {
+                    if (!row) return;
+                    row.classList.add('selectable-row');
+                    row.addEventListener('click', () => toggleRowSelection(row));
+                });
+            });
+        } catch (error) {
+            console.error('Error setting up table selection:', error);
+        }
+    });
+</script>
+{% endblock %}

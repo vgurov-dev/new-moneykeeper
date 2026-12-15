@@ -1,0 +1,14 @@
+increment: "001"
+gates:
+  spec-gate:
+    status: pass
+    notes: Template placeholder
+  architect:
+    status: pass
+    notes: No cross-module edges
+  code-gate:
+    status: pass
+    notes: Template placeholder
+  acceptance-gate:
+    status: pass
+    notes: Template placeholder

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block page_content %}
+
+<div class="jumbotron bg-dark text-white">
+	<div class="container">
+		<h1 class="display-4">Moneykeeper - учет средств</h1>
+		<p class="lead">Главная страница приложения. Что интересует?</p>
+	</div>
+</div>
+
+<div class="container">
+	<div class="row">
+		<div class="col-md-6 mb-4">
+			<h2>Dashboard</h2>
+			<p>Сводка основных показателей: доходы, расходы, счета</p>
+			<a href="{{ url_for('analytics.analytics_main') }}" class="shadow btn btn-primary">Dashboard <i class="fas fa-chart-line"></i></a>
+		</div>
+		<div class="col-md-6 mb-4">
+			<h2>Календарь</h2>
+			<p>Календарь доходов и расходов за определенный период. Добавление транзакций..</p>
+			<a href="{{ url_for('main.trn_maintaining') }}" class="shadow btn btn-primary">Календарь <i class="far fa-calendar"></i></a>
+		</div>
+	</div>
+</div>
+
+{% endblock %}

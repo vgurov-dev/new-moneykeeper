@@ -1,0 +1,29 @@
+# Virtual envs / caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+.idea/
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Runtime / downloads
+files/
+*.db
+*.sqlite
+*.sqlite3
+
+# Data JSON (user/project/seed data) — do not publish
+**/data/**/*.json
+**/data/*.json
+**/*default_data.json
+**/user_data.json
+**/project_data.json

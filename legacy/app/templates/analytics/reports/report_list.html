@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block page_content %}   
+    <!-- Nav btns -->
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+                <h2>Отчеты</h2>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+                <a href="{{ url_for('analytics.dashboard_summary', month=calendar.month, year=calendar.year) }}" class="btn btn-light float-right">❮ К Аналитической сводке</a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-2 col-md-4 col-sm-12">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item {%if request.path == url_for('analytics.analytics_main')%} dashboard-active{%endif%}">Главная</li>
+                    <li class="list-group-item {%if request.path == url_for('analytics.dashboard_detailed_charts')%} dashboard-active{%endif%}">Детальные графики</li>
+                    <li class="list-group-item {%if request.path == url_for('analytics.dashboard_summary')%} dashboard-active{%endif%}">Аналитическая сводка</li>
+                    <li class="list-group-item {%if request.path == url_for('analytics.dashboard_reports')%} dashboard-active{%endif%}">Отчеты</li>
+                </ul>
+            </div>
+            <div class="col-lg-10 col-md-8 col-sm-12">
+                <div class="container">
+
+                    <!-- Table -->
+                    <div class="container mt-3">
+                        <h4>Список отчетов:</h4>
+                        {% for report in report_list %}
+                            <li class="list-group-item">
+                                <a href="{{url_for('analytics.dashboard_report_type', report_type=report.report_type)}}">
+                                    {{report.report_name}}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}   
+

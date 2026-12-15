@@ -1,0 +1,8 @@
+---
+description: Safe migrations; one alembic head; expand-contract for destructive changes.
+alwaysApply: true
+---
+
+- Follow `alembic-migration-safety` skill when `migrations.tool` is alembic; yoyo filename uniqueness when `orm: none`.
+- No application business logic inside migration files.
+- Dropping columns is a follow-up PR after deploy of code that stops reading the column.

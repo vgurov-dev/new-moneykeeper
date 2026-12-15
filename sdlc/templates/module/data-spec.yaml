@@ -1,0 +1,11 @@
+module: example
+entities:
+  - name: ExampleItem
+    table: example_items
+    fields:
+      - name: id
+        type: uuid
+        primary: true
+      - name: title
+        type: string
+        max_length: 200

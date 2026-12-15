@@ -1,0 +1,8 @@
+---
+description: Run local T0 via scripts/check.sh; fix failures before claiming done.
+alwaysApply: true
+---
+
+- After code changes, run `bash scripts/check.sh` in the app root (or `templates/app` in the kit).
+- Do not disable gates in CI to greenwash; optional tools may SKIP with a logged reason in the script.
+- Match profile gates: coverage minimum, pyright strict on `app/`, OpenAPI snapshot when enabled.

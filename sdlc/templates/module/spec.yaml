@@ -1,0 +1,10 @@
+module: example
+version: 1
+summary: Neutral example module for kit template
+acceptance_criteria:
+  - id: AC-1
+    text: GET /api/v1/example/items returns 200 with paginated JSON
+    test: tests/test_example.py::test_list_items
+api:
+  base_path: /api/v1/example
+dependencies: []

@@ -1,0 +1,33 @@
+{% extends "settings/settings.html" %}
+{% import '_utils.html' as utils %}
+
+{% block settings_content %}
+<div class="row">
+    <div class="col-lg-6 col-md-6 col-sm-12">
+        <h4>{{page_data.description}}</h4>
+    </div>
+    <div class="col-md-6 col-md-6 col-sm-12">
+        <a class="btn btn-success btn-sm float-right" href="{{url_for('main.settings')}}/{{page_data.type}}/add">Добавить запись</a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table bg-white table-hover">
+        <thead>
+            {% for heading in page_data.headers %}
+            <th>{{heading}}</th>
+            {% endfor %}
+        </thead>
+        <tbody>
+            {% for row in page_data.result %}
+            <tr>
+                {% for field in page_data.result_fields %}
+                <td><a class="text-decoration-none text-dark" href="{{url_for('main.settings')}}/{{page_data.type}}/edit/{{row.id}}">{{row[field]}}</a></td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{{ utils.pagination_widget_w_link(page_data.pagination, url_for('main.settings')+'/'+page_data.type ) }}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block head %}
+{{ super() }}
+<script src="{{ url_for('static', filename='charts3.js') }}"></script>
+{% endblock %}
+
+{% block page_content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <h2>Детальные графики</h2>
+        </div>
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <form>
+                <div class="form-row">
+                    <div class="col">
+                        {{ form_m_y.month(class='custom-select form-control') }}
+                    </div>
+                    <div class="col">
+                        {{ form_m_y.year(class='custom-select form-control') }}
+                    </div>
+                    <div class="col">
+                        <input type="submit" class="form-control btn btn-primary" value="OK">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <a href="{{ url_for('analytics.analytics_main', month=calendar.month, year=calendar.year) }}" class="btn btn-light">❮ Dashboard</a>
+            <a href="{{ url_for('analytics.dashboard_summary', month=calendar.month, year=calendar.year) }}" class="btn btn-light">К Аналитической сводке ❯</a>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-2 col-md-4 col-sm-12">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item {%if request.path == url_for('analytics.analytics_main')%} dashboard-active{%endif%}">Главная</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_detailed_charts')%} dashboard-active{%endif%}">Детальные графики</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_summary')%} dashboard-active{%endif%}">Аналитическая сводка</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_reports')%} dashboard-active{%endif%}">Отчеты</li>
+            </ul>
+        </div>
+        <div class="col-lg-10 col-md-8 col-sm-12">
+            <div class="container">
+                {% include 'analytics/charts/detailed_charts.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

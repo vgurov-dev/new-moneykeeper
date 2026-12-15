@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": [
+    {
+      "type": "beforeShellExecution",
+      "command": "bash .cursor/scripts/guard-shell.sh",
+      "matcher": ".*"
+    },
+    {
+      "type": "beforeMCPExecution",
+      "command": "bash .cursor/scripts/guard-shell.sh",
+      "matcher": ".*"
+    }
+  ]
+}

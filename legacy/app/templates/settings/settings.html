@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block page_content %}
+<div class="container mt-4">
+    <div class="page_header">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <h2>Настройки</h2>
+            </div>
+        </div>
+        <hr>
+    </div>
+    <div class="row">
+        <div class="col-lg-2 col-md-4 col-sm-12">
+            <ul class="list-group list-group-flush">
+                {% for obj in settings_base_data %}
+                    <li class="list-group-item {%if page_type == obj.type%} dashboard-active{%endif%}"><a href="{{url_for('main.settings')}}/{{obj.type}}" class="text-dark">{{obj.description}}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-lg-10 col-md-8 col-sm-12">
+            {% block settings_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

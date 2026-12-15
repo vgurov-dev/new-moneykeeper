@@ -1,0 +1,12 @@
+/env/
+/venv/
+/.idea/
+/files/
+*/*/__pycache__/
+*/__pycache__/
+*/*/*/__pycache__/
+__pycache__/
+.DS_Store
+/.idea/*
+/migrations
+/.idea

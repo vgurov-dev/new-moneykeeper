@@ -1,0 +1,138 @@
+<h4 class="pt-2">Детальные графики за {{calendar.ru_month_name | capitalize}} {{form_m_y.year.data}}</h4>
+<hr>
+<div class="row">
+    <div class="col-lg-12 col-md-12 col-sm-12 pt-2">
+        <canvas id="detailedIncomesMonth"></canvas>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 col-md-12 col-sm-12 pt-2">
+        <canvas id="detailedByPer"></canvas>
+    </div>
+</div>
+
+
+<div class="row pt-3">
+    <div class="col-lg-6 col-md-12 col-sm-12">
+        <h4>Детальный график за {{form_view.view.data}} </h4>
+    </div>
+    <div class="col-lg-6 col-md-12 col-sm-12">
+        <form>
+            <div class="form-row">
+                <div class="col">
+                    {{ form_view.view(class='custom-select form-control') }}
+                </div>
+                <div class="col">
+                    <input type="submit" class="form-control btn btn-primary" value="OK">
+                </div>
+                <div class="col d-none">
+                    {{ form_view.month(class='form-control') }}
+                </div>
+                <div class="col d-none">
+                    {{ form_view.year(class='form-control') }}
+                </div>
+            </div>
+        </form>
+    </div>
+    <hr>
+</div>
+
+<div class="row">
+    <div class="col-lg-12 col-md-12 col-sm-12 pt-2">
+        <canvas id="detailedBalanceMonth"></canvas>
+    </div>
+</div>
+
+
+<script>
+    const data_detailed_incomes = JSON.parse({{chart_incomes | tojson}});
+    const config_incomes = {
+        type: 'line',
+        data: data_detailed_incomes,
+        options: {
+            responsive: true,
+            plugins: {
+            legend: {
+                position: 'top',
+            },
+            title: {
+                display: true,
+                text: 'Доходы и расходы за месяц'
+            },
+            scales: {
+                x: {
+                    type: 'time',
+                    ticks: {
+                        source: 'auto',
+                        // Disabled rotation for performance
+                        maxRotation: 0,
+                        autoSkip: true,
+                    }
+                }
+            }
+        }
+      },
+    };
+    const data_detailed_by_per = JSON.parse({{chart_by_per | tojson}});
+    const config_balance = {
+        type: 'bar',
+        data: data_detailed_by_per,
+        options: {
+            responsive: true,
+            plugins: {
+            legend: {
+                position: 'top',
+            },
+            title: {
+                display: true,
+                text: 'Динамика доходов и расходов за {{form_view.view.data}}'
+            },
+            scales: {
+                x: {
+                    type: 'time',
+                    ticks: {
+                        source: 'auto',
+                        // Disabled rotation for performance
+                        maxRotation: 0,
+                        autoSkip: true,
+                    }
+                }
+            }
+        }
+      },
+    };
+    const data_detailed_balance = JSON.parse({{chart_balance | tojson}});
+    const config_by_per = {
+        type: 'line',
+        data: data_detailed_balance,
+        options: {
+            responsive: true,
+            plugins: {
+            legend: {
+                position: 'top',
+            },
+            title: {
+                display: true,
+                text: 'Динамика баланса за месяц'
+            },
+            scales: {
+                x: {
+                    type: 'time',
+                    ticks: {
+                        source: 'auto',
+                        // Disabled rotation for performance
+                        maxRotation: 0,
+                        autoSkip: true,
+                    }
+                }
+            }
+        }
+      },
+    };
+    var ctx_detailed_incomes = document.getElementById('detailedIncomesMonth').getContext('2d');
+    var ctx_detailed_balance = document.getElementById('detailedBalanceMonth').getContext('2d');
+    var ctx_detailed_by_per = document.getElementById('detailedByPer').getContext('2d');
+    var detailedChartIncomes = new Chart(ctx_detailed_incomes, config_incomes);
+    var detailedChartBalance = new Chart(ctx_detailed_balance, config_balance);
+    var detailedChartByPer = new Chart(ctx_detailed_by_per, config_by_per);
+</script>

@@ -1,0 +1,19 @@
+increment: "001"
+summary: Initial example module endpoints
+openapi:
+  breaking: false
+  notes: Add list and create routes for example items
+schema:
+  added_tables:
+    - example_items
+tasks:
+  - id: T1
+    role: backend-dev
+    ac: [AC-1]
+    depends_on: []
+    estimate_lines: 250
+  - id: T2
+    role: test-author
+    ac: [AC-1]
+    depends_on: [T1]
+    estimate_lines: 150

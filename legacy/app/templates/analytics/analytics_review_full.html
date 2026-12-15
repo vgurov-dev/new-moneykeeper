@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block head %}
+{{ super() }}
+<script src="{{ url_for('static', filename='charts3.js') }}"></script>
+
+{% endblock %}
+
+{% block page_content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <h2>Аналитическая сводка</h2>
+        </div>
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <form>
+                <div class="form-row">
+                    <div class="col">
+                        {{ form_m_y.month(class='custom-select form-control') }}
+                    </div>
+                    <div class="col">
+                        {{ form_m_y.year(class='custom-select form-control') }}
+                    </div>
+                    <div class="col">
+                        <input type="submit" class="form-control btn btn-primary" value="OK">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+            <a href="{{ url_for('analytics.dashboard_detailed_charts', month=calendar.month, year=calendar.year) }}" class="btn btn-light">❮ К Детальным графикам</a>
+            <a href="{{ url_for('analytics.dashboard_reports', month=calendar.month, year=calendar.year) }}" class="btn btn-light">К Отчетам ❯</a>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-lg-2 col-md-4 col-sm-12">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item {%if request.path == url_for('analytics.analytics_main')%} dashboard-active{%endif%}">Главная</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_detailed_charts')%} dashboard-active{%endif%}">Детальные графики</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_summary')%} dashboard-active{%endif%}">Аналитическая сводка</li>
+                <li class="list-group-item {%if request.path == url_for('analytics.dashboard_reports')%} dashboard-active{%endif%}">Отчеты</li>
+            </ul>
+        </div>
+        <div class="col-lg-10 col-md-8 col-sm-12">
+            <div class="container">
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link {% if mode == 'groups' %}active{%endif%}" href="{{ url_for('analytics.dashboard_summary_full', mode='groups', month=calendar.month, year=calendar.year) }}">Группы</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if mode == 'priors' %}active{%endif%}" href="{{ url_for('analytics.dashboard_summary_full', mode='priors', month=calendar.month, year=calendar.year) }}">Приоритеты</a>
+                    </li>
+                </ul>
+                <!-- Общая диаграамма -->
+                <div class="card w-100 text-dark bg-default mb-3" id="reviewCard">
+                    <div class="card-header text-center text-light bg-primary">
+                        <h3>Общее</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas class="mb-3" id="reviewChart" height="1" width="3"></canvas>
+                    </div>
+                </div>
+
+                <!-- Будем делать цикл по списку словарей -->
+                {% for gg in charts %}
+                <div class="card w-100 text-dark bg-default mb-3" id="{{ gg.key }}">
+                    <div class="card-header text-center text-light bg-{{gg.bootstrap_class}}">
+                        <h3>{{ gg.name }}</h3>
+                    </div>
+                    <div class="card-body">
+                        {% for gg_data in gg.data %} <!-- group_goods-->
+                        <div class="container mb-3">
+                            <div class="row">
+                                <div class="col-6">
+                                    <h4>{{ gg_data.name }}</h4>
+                                </div>
+                                <div class="col-6 float-right">
+                                    <h4>{{ gg_data.sum }} / {{ gg_data.mean }}</h4>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <canvas class="mb-3" id="{{ gg_data.chart_id }}" height="2" width="3"></canvas>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Data for charts in JSON
+    const chartData = JSON.parse({{charts_json | tojson}});
+    const reviewChartData = JSON.parse({{review_chart_json | tojson}});
+
+    // Get Random
+    function getRandomIntInclusive(min, max) {
+        min = Math.ceil(min);
+        max = Math.floor(max);
+        return Math.floor(Math.random() * (max - min + 1)) + min; //Максимум и минимум включаются
+    }
+
+    // Colors for Chart Js
+    const COLORS = ['rgb(75, 192, 192)', 'rgb(255, 205, 86)', 'rgb(255, 159, 64)', 'rgb(54, 162, 235)', 
+    'rgb(153, 102, 255)', 'rgb(201, 203, 207)', 'rgb(255, 99, 132)', 'rgb(179, 224, 255)', 'rgb(102, 255, 102)', 
+    'rgb(51, 0, 153)', 'rgb(204, 255, 102)'];
+
+    var chartsArr = new Array();
+    var chartConfigs = new Array();
+
+    // Charts objects
+    chartData.forEach(element => {
+        element.data.forEach(el => {
+            let chartData = el.gg_data;
+            
+            var colorsInd = 0, 
+                colorsLen = COLORS.length - 1;
+            
+            try {
+                // TO-DO: переписать с рандома на полседовательность 
+                chartData['datasets'].forEach(element => {
+                    element.backgroundColor = COLORS[colorsInd]
+                    if (colorsInd == colorsLen) {
+                        colorsInd = 0
+                    } else {
+                        colorsInd++;
+                    }
+                });
+            } catch {
+
+            }
+            
+            let chartConfig = {
+                type: 'bar',
+                data: chartData,
+                options: {
+                    plugins: {
+                        title: {
+                            display: false,
+                            text: 'Сводка по расходам'
+                        },
+                    },
+                    responsive: true,
+                    scales: {
+                        x: {
+                            stacked: true,
+                        },
+                        y: {
+                            stacked: true
+                        }
+                    }
+                }
+            };
+
+            let ctx = document.getElementById(el.chart_id).getContext('2d');
+            let chart = new Chart(ctx, chartConfig);
+            chartsArr.push(chart);
+        })
+    });
+
+    // Preview chart
+    // Income bar
+    reviewChartData['datasets'][0].borderColor = 'rgb(122, 235, 52)';
+    reviewChartData['datasets'][0].backgroundColor = 'rgb(122, 235, 52)';
+
+    // Costs bar 
+    reviewChartData['datasets'][1].borderColor = 'rgb(255, 99, 132)';
+    reviewChartData['datasets'][1].backgroundColor = 'rgb(255, 99, 132)';
+
+    
+    const configReviewChart = {
+        type: 'line',
+        data: reviewChartData,
+        options: {
+            responsive: true,
+            plugins: {
+            legend: {
+                position: 'top',
+            },
+            scales: {
+                x: {
+                    type: 'time',
+                    ticks: {
+                        source: 'auto',
+                        // Disabled rotation for performance
+                        maxRotation: 0,
+                        autoSkip: true,
+                    }
+                }
+            }
+        }
+      },
+    };
+    var ctxReviewChart = document.getElementById('reviewChart').getContext('2d');
+    var reviewChart = new Chart(ctxReviewChart, configReviewChart);
+
+    
+</script>
+{% endblock %}

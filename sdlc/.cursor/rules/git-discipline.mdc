@@ -1,0 +1,8 @@
+---
+description: Feature branches, checkpoint commits, PR to base; never merge or push main.
+alwaysApply: true
+---
+
+- Branch from fresh `origin/<base>`; use checkpoint commits by milestone.
+- Open a PR; do not merge unless a human explicitly requests it.
+- Forbidden: `--no-verify`, force-push, direct push to `main`.

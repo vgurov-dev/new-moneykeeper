@@ -1,0 +1,25 @@
+# Copy to project-profile.yaml and adjust for your repository.
+python: "3.12"
+package_manager: uv
+db:
+  engine: postgres # postgres | sqlite
+  orm: sqlalchemy # sqlalchemy | none
+migrations:
+  tool: alembic # alembic | yoyo
+workers:
+  kind: none # none | arq | huey
+runtime:
+  mode: compose # native | compose
+gates:
+  coverage_min: 80
+  pyright: strict
+  openapi_snapshot: true
+llm:
+  enabled: false
+  gateway: litellm # litellm | openai-sdk
+  vector_store: none # none | pgvector | qdrant
+  tracing: none # none | langfuse | otel
+  evals:
+    enabled: true
+    run_on: manual
+    budget_usd: 1.0

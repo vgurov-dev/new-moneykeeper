@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block page_content %}
+    <!-- Nav btns -->
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+                <h2>Отчет</h2>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-sm-12 mt-4">
+                <a href="{{ url_for('analytics.dashboard_reports') }}" class="btn btn-light float-right">❮ К списку отчетов</a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-2">
+                <a class="btn btn-primary mb-2" href="{{url_for('analytics.dashboard_report_type_excel', report_type=report_metadata.report_type, last_month=form.last_month.data, last_year=form.last_year.data, limit=form.limit.data)}}">
+                    Выгрузить в Excel
+                </a>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="container">
+                    <h4>Параметры отчета</h4>
+                    <form action="{{ url_for('analytics.dashboard_report_type', report_type=report_metadata.report_type)}}">
+                        {{ form.last_month(class='custom-select form-control mt-1') }}
+                        {{ form.last_year(class='custom-select form-control mt-1') }}
+                        {{ form.limit(class='custom-select form-control mt-1') }}
+                        <input type="submit" class="form-control btn btn-primary mt-1" value="OK">
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="container">
+
+                <!-- Table -->
+                <div class="container mt-3">
+                    <h4>{{report_metadata.name}}</h4>
+                    <div class="table-responsive">
+                    {{data | safe}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

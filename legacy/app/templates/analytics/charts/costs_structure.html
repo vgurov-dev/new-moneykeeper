@@ -1,0 +1,36 @@
+<canvas id="costsChart" width="3" height="1"></canvas>
+<script>
+const data = {
+  labels: JSON.parse({{ds | tojson}})["costs"]["labels"],
+  datasets: [
+    {
+      label: 'Dataset 1',
+      data: JSON.parse({{ds | tojson}})["costs"]["values"],
+      backgroundColor: 
+      ['rgb(75, 192, 192)', 'rgb(255, 205, 86)', 'rgb(255, 159, 64)', 'rgb(54, 162, 235)', 
+    'rgb(153, 102, 255)', 'rgb(201, 203, 207)', 'rgb(255, 99, 132)', 'rgb(179, 224, 255)', 'rgb(102, 255, 102)', 
+    'rgb(51, 0, 153)', 'rgb(204, 255, 102)'
+    ],
+    }
+  ]
+};
+  const config = {
+  type: 'doughnut',
+  data: data,
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        display: false,
+        //position: 'top',
+      },
+      title: {
+        display: true,
+        text: 'Структура расходов'
+      }
+    }
+  },
+};
+var ctx = document.getElementById('costsChart').getContext('2d');
+var myChart = new Chart(ctx, config);
+</script>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block title %}Moneykeeper - Редактировать профиль {% endblock %}
+
+{% block page_content %}
+<div class="container pt-4">
+    <div class="page-header">
+        <h1>Изменить {% if current_user.username == user.username %}свой{% endif %} профиль</h1>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+            {{ wtf.quick_form(form) }}
+            <a class="btn btn-warning mt-3" href="{{ url_for('main.user', username=user.username) }}">Посмотреть профиль</a>
+        </div>
+        <div class="col-md-4">
+            <img src="{{ user.gravatar(size=128) }}" class="mt-4">
+        </div>
+    </div>
+</div>
+{% endblock %}

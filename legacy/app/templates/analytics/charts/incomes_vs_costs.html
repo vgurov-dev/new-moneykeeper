@@ -1,0 +1,36 @@
+<canvas id="vsChart" width="3" height="1"></canvas>
+<script>
+const data1 = {
+  labels: JSON.parse({{ds | tojson}})["vs"]["labels"],
+  datasets: [
+    {
+      label: 'Dataset 1',
+      data: JSON.parse({{ds | tojson}})["vs"]["values"],
+      backgroundColor: [
+      'rgb(255, 99, 132)',
+      'rgb(54, 162, 235)',
+      'rgb(255, 205, 86)'
+    ]
+    }
+  ]
+};
+  const config1 = {
+  type: 'doughnut',
+  data: data1,
+  options: {
+    responsive: true,
+    plugins: {
+      legend: {
+        display: false, 
+        // position: 'top',
+      },
+      title: {
+        display: true,
+        text: 'Диаграмма соотношения доходов и расходов'
+      }
+    }
+  },
+};
+var ctx = document.getElementById('vsChart').getContext('2d')
+var myChart = new Chart(ctx, config1);
+</script>
