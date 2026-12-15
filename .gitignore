@@ -6,6 +6,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .DS_Store
 .idea/
 
@@ -15,11 +18,14 @@ __pycache__/
 !.env.example
 !**/.env.example
 
-# Runtime / downloads
+# Runtime / local DBs
 files/
+data/
 *.db
 *.sqlite
 *.sqlite3
+.dev.db
+.check.db
 
 # Data JSON (user/project/seed data) — do not publish
 **/data/**/*.json

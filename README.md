@@ -1,14 +1,31 @@
 # new-moneykeeper
 
-Public monorepo combining the legacy Moneykeeper app and the SDLC FastAPI kit.
+Personal-finance app rebuild on the **SDLC Python + FastAPI** process kit.
 
 ## Layout
 
-| Path | Source | Description |
-|------|--------|-------------|
-| `legacy/` | [vgurov-dev/moneykeeper](https://github.com/vgurov-dev/moneykeeper) | Original Moneykeeper personal-finance Flask app |
-| `sdlc/` | [vgurov-dev/sdlc-python-fastapi](https://github.com/vgurov-dev/sdlc-python-fastapi) | SDLC process kit for Python + FastAPI (Cursor agents) |
+| Path | Description |
+|------|-------------|
+| `templates/app/` | Active FastAPI application skeleton (dev/stand) |
+| `legacy/` | Original Flask Moneykeeper — reference only |
+| `.cursor/` | Cursor agents, skills, rules, install/preflight |
+| `docs/` | Pipeline, gates, architecture |
+| `scripts/` | Kit validation and CI helpers |
+| `project-profile.yaml` | Stack profile (postgres, alembic, compose, llm off) |
 
-This repository was bootstrapped with a clean git history (tree copy), not a merge of private histories.
+## Quick start
 
-Sensitive or user/project **data JSON** from the private sources is intentionally omitted (see root `.gitignore`).
+```bash
+bash .cursor/scripts/install.sh
+bash .cursor/scripts/preflight.sh
+cp templates/app/.env.example templates/app/.env   # local only; never commit
+cd templates/app && uv sync && bash scripts/check.sh
+```
+
+Compose (postgres) is documented in [docs/kit/container-runtime.md](docs/kit/container-runtime.md).
+
+## Process
+
+Agents follow [docs/process/pipeline.md](docs/process/pipeline.md). Cloud rules: [AGENTS.md](AGENTS.md).
+
+Kit source: [vgurov-dev/sdlc-python-fastapi](https://github.com/vgurov-dev/sdlc-python-fastapi). Legacy reference: [vgurov-dev/moneykeeper](https://github.com/vgurov-dev/moneykeeper).
