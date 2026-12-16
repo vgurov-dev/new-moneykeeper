@@ -8,7 +8,7 @@
             <hr>
         </div>
     </div>
-    
+
     <div class="row">
         <div class="col-12">
             {% if transactions.items %}
@@ -37,7 +37,7 @@
                                     <span class="badge badge-info">{{ transaction.comments.count() }}</span>
                                 </td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary view-comments" 
+                                    <button class="btn btn-sm btn-outline-primary view-comments"
                                             data-transaction-id="{{ transaction.id }}">
                                         View Comments
                                     </button>
@@ -47,7 +47,7 @@
                         </tbody>
                     </table>
                 </div>
-                
+
                 <!-- Pagination -->
                 <nav aria-label="Page navigation">
                     <ul class="pagination justify-content-center">
@@ -56,7 +56,7 @@
                             <a class="page-link" href="{{ url_for('transactions.transactions_by_user', user_id=user_id, page=transactions.prev_num) }}">Previous</a>
                         </li>
                         {% endif %}
-                        
+
                         {% for page_num in transactions.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
                             {% if page_num %}
                                 <li class="page-item {% if page_num == transactions.page %}active{% endif %}">
@@ -66,7 +66,7 @@
                                 <li class="page-item disabled"><span class="page-link">...</span></li>
                             {% endif %}
                         {% endfor %}
-                        
+
                         {% if transactions.has_next %}
                         <li class="page-item">
                             <a class="page-link" href="{{ url_for('transactions.transactions_by_user', user_id=user_id, page=transactions.next_num) }}">Next</a>
@@ -114,7 +114,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     let currentTransactionId = null;
-    
+
     // View Comments
     document.querySelectorAll('.view-comments').forEach(button => {
         button.addEventListener('click', function() {
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function() {
             $('#commentsModal').modal('show');
         });
     });
-    
+
     // Load Comments
     function loadComments(transactionId) {
         fetch(`/transaction/${transactionId}/comments`)
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <p class="mb-1">${comment.content}</p>
                     </div>
                 `).join('');
-                
+
                 // Add delete handlers
                 document.querySelectorAll('.delete-comment').forEach(button => {
                     button.addEventListener('click', function() {
@@ -148,12 +148,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             });
     }
-    
+
     // Add Comment
     document.getElementById('commentForm').addEventListener('submit', function(e) {
         e.preventDefault();
         const content = document.getElementById('commentContent').value;
-        
+
         fetch(`/transaction/${currentTransactionId}/comments`, {
             method: 'POST',
             headers: {
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function() {
             loadComments(currentTransactionId);
         });
     });
-    
+
     // Delete Comment
     function deleteComment(commentId) {
         if (confirm('Are you sure you want to delete this comment?')) {
@@ -181,4 +181,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
-{% endblock %} 
+{% endblock %}

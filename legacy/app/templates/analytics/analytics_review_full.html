@@ -104,8 +104,8 @@
     }
 
     // Colors for Chart Js
-    const COLORS = ['rgb(75, 192, 192)', 'rgb(255, 205, 86)', 'rgb(255, 159, 64)', 'rgb(54, 162, 235)', 
-    'rgb(153, 102, 255)', 'rgb(201, 203, 207)', 'rgb(255, 99, 132)', 'rgb(179, 224, 255)', 'rgb(102, 255, 102)', 
+    const COLORS = ['rgb(75, 192, 192)', 'rgb(255, 205, 86)', 'rgb(255, 159, 64)', 'rgb(54, 162, 235)',
+    'rgb(153, 102, 255)', 'rgb(201, 203, 207)', 'rgb(255, 99, 132)', 'rgb(179, 224, 255)', 'rgb(102, 255, 102)',
     'rgb(51, 0, 153)', 'rgb(204, 255, 102)'];
 
     var chartsArr = new Array();
@@ -115,12 +115,12 @@
     chartData.forEach(element => {
         element.data.forEach(el => {
             let chartData = el.gg_data;
-            
-            var colorsInd = 0, 
+
+            var colorsInd = 0,
                 colorsLen = COLORS.length - 1;
-            
+
             try {
-                // TO-DO: переписать с рандома на полседовательность 
+                // TO-DO: переписать с рандома на полседовательность
                 chartData['datasets'].forEach(element => {
                     element.backgroundColor = COLORS[colorsInd]
                     if (colorsInd == colorsLen) {
@@ -132,7 +132,7 @@
             } catch {
 
             }
-            
+
             let chartConfig = {
                 type: 'bar',
                 data: chartData,
@@ -166,11 +166,11 @@
     reviewChartData['datasets'][0].borderColor = 'rgb(122, 235, 52)';
     reviewChartData['datasets'][0].backgroundColor = 'rgb(122, 235, 52)';
 
-    // Costs bar 
+    // Costs bar
     reviewChartData['datasets'][1].borderColor = 'rgb(255, 99, 132)';
     reviewChartData['datasets'][1].backgroundColor = 'rgb(255, 99, 132)';
 
-    
+
     const configReviewChart = {
         type: 'line',
         data: reviewChartData,
@@ -197,6 +197,6 @@
     var ctxReviewChart = document.getElementById('reviewChart').getContext('2d');
     var reviewChart = new Chart(ctxReviewChart, configReviewChart);
 
-    
+
 </script>
 {% endblock %}

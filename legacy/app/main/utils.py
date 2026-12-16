@@ -436,5 +436,3 @@ class FormLogicMethods:
         except IntegrityError:
             db.session.rollback()
             raise FormProcessingLogicError(MainMsgClass.ROW_DELETE_ERROR)
-
-

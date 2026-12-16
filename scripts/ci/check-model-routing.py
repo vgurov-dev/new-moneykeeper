@@ -32,12 +32,24 @@ PARAM_KEYS = ("fast", "max", "reasoning_effort", "effort")
 # Claude: the fast parameter exists only on the listed ids; the effort key name depends on the model.
 CLAUDE_FAST_IDS = ("claude-opus-5-5", "claude-opus-5", "claude-opus-4-7", "claude-fable-5-2")
 CLAUDE_NO_FAST_IDS = (
-    "claude-sonnet-5-5", "claude-sonnet-5", "claude-sonnet-4-6", "claude-haiku-5-5", "claude-haiku-4-5",
-    "claude-opus-4-8", "claude-opus-4-6", "claude-opus-4-5", "claude-fable-5-1", "claude-fable-5",
+    "claude-sonnet-5-5",
+    "claude-sonnet-5",
+    "claude-sonnet-4-6",
+    "claude-haiku-5-5",
+    "claude-haiku-4-5",
+    "claude-opus-4-8",
+    "claude-opus-4-6",
+    "claude-opus-4-5",
+    "claude-fable-5-1",
+    "claude-fable-5",
 )
 CLAUDE_EFFORT_KEY = {
-    "claude-opus-5-5": "effort", "claude-opus-5": "effort", "claude-opus-4-7": "effort", "claude-fable-5-2": "effort",
-    "claude-sonnet-5-5": "reasoning_effort", "claude-haiku-5-5": "reasoning_effort",
+    "claude-opus-5-5": "effort",
+    "claude-opus-5": "effort",
+    "claude-opus-4-7": "effort",
+    "claude-fable-5-2": "effort",
+    "claude-sonnet-5-5": "reasoning_effort",
+    "claude-haiku-5-5": "reasoning_effort",
 }
 VARIANT_SUFFIX_RE = re.compile(r"-(?:fast|max|high|medium|low|xhigh|thinking)$")
 
@@ -55,27 +67,37 @@ def model_errors(model: object) -> list[str]:
     errs: list[str] = []
     unknown = sorted(set(params) - set(PARAM_KEYS))
     if unknown:
-        errs.append(f"{model!r}: unknown parameter {', '.join(unknown)} (allowed: {', '.join(PARAM_KEYS)}); a typo makes the role fall back to the parent model")
+        errs.append(
+            f"{model!r}: unknown parameter {', '.join(unknown)} (allowed: {', '.join(PARAM_KEYS)}); a typo makes the role fall back to the parent model"
+        )
     if params and VARIANT_SUFFIX_RE.search(base):
-        errs.append(f"{model!r}: variant suffix in id {base!r} next to parameters; keep the base id and set variants by parameter")
+        errs.append(
+            f"{model!r}: variant suffix in id {base!r} next to parameters; keep the base id and set variants by parameter"
+        )
     if base.startswith("grok-4.7") and "effort" in params:
         errs.append(f"{model!r}: grok-4.7 takes reasoning_effort, not effort")
     if base.startswith("grok-4.6") and "reasoning_effort" in params:
         errs.append(f"{model!r}: grok-4.6 takes effort, not reasoning_effort")
     if base in CLAUDE_FAST_IDS:
         if "fast" not in params:
-            errs.append(f"{model!r}: {base} has a Fast variant; without fast=false the role runs it; write {base}[fast=false]")
+            errs.append(
+                f"{model!r}: {base} has a Fast variant; without fast=false the role runs it; write {base}[fast=false]"
+            )
         elif params["fast"] != "false":
             errs.append(f"{model!r}: fast must be false")
     if base in CLAUDE_NO_FAST_IDS and "fast" in params:
-        errs.append(f"{model!r}: {base} has no fast parameter; an unknown key makes the role fall back to the parent model")
+        errs.append(
+            f"{model!r}: {base} has no fast parameter; an unknown key makes the role fall back to the parent model"
+        )
     key = CLAUDE_EFFORT_KEY.get(base)
     wrong = sorted(({"effort", "reasoning_effort"} - {key}) & set(params)) if key else []
     if wrong:
         errs.append(f"{model!r}: {base} names its level {key}, not {wrong[0]}")
     if base.startswith(FAST_DEFAULT_FAMILIES):
         if "fast" not in params:
-            errs.append(f"{model!r}: without fast=false the role runs the Fast variant (billed 2x); write {base}[fast=false]")
+            errs.append(
+                f"{model!r}: without fast=false the role runs the Fast variant (billed 2x); write {base}[fast=false]"
+            )
         elif params["fast"] != "false":
             errs.append(f"{model!r}: fast must be false")
     return errs
@@ -116,7 +138,9 @@ def set_model(path: Path, model: str) -> None:
 
 
 def check(root: Path, preset: str | None = None, apply: bool = False) -> list[str]:
-    routing = yaml.safe_load((root / "docs/process/model-routing.yaml").read_text(encoding="utf-8")) or {}
+    routing = (
+        yaml.safe_load((root / "docs/process/model-routing.yaml").read_text(encoding="utf-8")) or {}
+    )
     errors: list[str] = []
     for pname, pdata in (routing.get("presets") or {}).items():
         for role, model in ((pdata or {}).get("agents") or {}).items():
@@ -143,7 +167,9 @@ def check(root: Path, preset: str | None = None, apply: bool = False) -> list[st
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("--preset", default=None)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--root", type=Path, default=ROOT)
@@ -154,8 +180,12 @@ def main() -> int:
         for e in errors:
             print(f"check-model-routing: {e}", file=sys.stderr)
         return 1
-    routing = yaml.safe_load((args.root / "docs/process/model-routing.yaml").read_text(encoding="utf-8"))
-    print(f"check-model-routing: ok ({args.preset or routing.get('default_preset', 'cloud-pro-lean')})")
+    routing = yaml.safe_load(
+        (args.root / "docs/process/model-routing.yaml").read_text(encoding="utf-8")
+    )
+    print(
+        f"check-model-routing: ok ({args.preset or routing.get('default_preset', 'cloud-pro-lean')})"
+    )
     return 0
 
 

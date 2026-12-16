@@ -37,10 +37,8 @@ def create_app(config_name):
 
     from .accounts import accounts as accounts_blueprint
     app.register_blueprint(accounts_blueprint, url_prefix='/accounts')
-    
+
     from .transactions import transactions as transactions_blueprint
     app.register_blueprint(transactions_blueprint, url_prefix='/transactions')
-    
+
     return app
-
-

@@ -54,4 +54,3 @@ def transactions(count=100):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-

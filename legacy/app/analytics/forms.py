@@ -37,4 +37,3 @@ class ReportParametersForm(FlaskForm):
         self.last_year.choices = [(yr, yr) for yr in range(current_app.config['MONEYKEEPER_MIN_TRN_DATE'].year,
                                                       current_app.config['MONEYKEEPER_MAX_TRN_DATE'].year + 1)]
         self.limit.choices = [i for i in range (1, 13)]
-

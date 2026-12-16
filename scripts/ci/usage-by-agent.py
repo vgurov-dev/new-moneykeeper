@@ -100,8 +100,12 @@ def price_for(model: str, prices: dict[str, tuple[float, float, float]]):
     return best[1] if best else None
 
 
-def aggregate(rows: list[dict[str, str]], cols: dict[str, str | None], by: str,
-              prices: dict[str, tuple[float, float, float]]) -> list[Group]:
+def aggregate(
+    rows: list[dict[str, str]],
+    cols: dict[str, str | None],
+    by: str,
+    prices: dict[str, tuple[float, float, float]],
+) -> list[Group]:
     groups: dict[str, Group] = {}
     for row in rows:
         model = (row.get(cols["model"] or "", "") or "").strip()

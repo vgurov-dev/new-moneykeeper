@@ -12,7 +12,9 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-_spec = importlib.util.spec_from_file_location("usage_by_agent_test", REPO / "scripts/ci/usage-by-agent.py")
+_spec = importlib.util.spec_from_file_location(
+    "usage_by_agent_test", REPO / "scripts/ci/usage-by-agent.py"
+)
 assert _spec and _spec.loader
 uba = importlib.util.module_from_spec(_spec)
 sys.modules["usage_by_agent_test"] = uba
@@ -49,9 +51,15 @@ class UsageByAgentTest(unittest.TestCase):
         self.assertEqual(cols["output"], "Output Tokens")
 
     def test_group_by_agent_with_prices(self) -> None:
-        code, out = self.run_main("--price", "composer-2.5=0.5,0.2,2.5", "--price", "grok-4.7-high-fast=4,1,12")
+        code, out = self.run_main(
+            "--price", "composer-2.5=0.5,0.2,2.5", "--price", "grok-4.7-high-fast=4,1,12"
+        )
         self.assertEqual(code, 0)
-        rows = {line.split("|")[1].strip(): line for line in out.splitlines() if line.startswith("| bc-")}
+        rows = {
+            line.split("|")[1].strip(): line
+            for line in out.splitlines()
+            if line.startswith("| bc-")
+        }
         # bc-aaa: 1M*0.5 + 10M*0.2 + 0.1M*2.5 = 2.75
         self.assertIn("2.75", rows["bc-aaa"])
         # bc-bbb: 1M*4 + 4M*1 = 8.00, sorted first

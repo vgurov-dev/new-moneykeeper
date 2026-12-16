@@ -1,0 +1,38 @@
+# ./.pre-commit-config.yaml
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
+    exclude: ^legacy/
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+        exclude: ^legacy/
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+        exclude: ^legacy/
+      - id: uv-lock-root
+        name: uv lock (kit)
+        entry: uv lock --check
+        language: system
+        pass_filenames: false
+        files: ^pyproject\.toml$
+      - id: uv-lock-app
+        name: uv lock (app)
+        entry: uv lock --check --project templates/app
+        language: system
+        pass_filenames: false
+        files: ^templates/app/pyproject\.toml$
