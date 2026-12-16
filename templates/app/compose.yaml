@@ -5,11 +5,14 @@ services:
       - "8000:8000"
     environment:
       ENV_KIND: dev
-      DATABASE_URL: sqlite+aiosqlite:///./data/dev.db
+      DATABASE_URL: postgresql+asyncpg://app:app@postgres:5432/app
       RUN_MIGRATIONS: "1"
       WEB_CONCURRENCY: "${WEB_CONCURRENCY:-1}"
     volumes:
       - api-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
     healthcheck:
       test:
         - CMD
@@ -21,5 +24,23 @@ services:
       start_period: 20s
       retries: 3
 
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    # Host 5433 avoids clash with other local Postgres (often bound to 5432).
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
 volumes:
   api-data:
+  pgdata:
