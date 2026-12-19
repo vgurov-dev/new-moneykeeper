@@ -44,7 +44,12 @@ class UserService:
         if await self._repo.get_by_email(email):
             raise EmailTakenError(email)
         return await self._repo.add(
-            User(email=email, password_hash=hash_password(password), is_active=True)
+            User(
+                id=uuid.uuid4(),
+                email=email,
+                password_hash=hash_password(password),
+                is_active=True,
+            )
         )
 
     async def get_by_id(self, user_id: uuid.UUID) -> User | None:

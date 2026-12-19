@@ -24,6 +24,7 @@ class Settings(BaseSettings):
         return value
 
     api_title: str = "Example API"
+    cookie_secure: bool = False  # True in production (HTTPS)
     log_level: str = "INFO"
     llm_enabled: bool = False
     openai_api_key: SecretStr | None = None
