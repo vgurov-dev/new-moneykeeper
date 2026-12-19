@@ -10,6 +10,10 @@ from app.core.db import Base
 from app.modules.ledger.entry import Direction
 
 
+def _direction_enum_values(enum_cls: type[Direction]) -> list[str]:
+    return [member.value for member in enum_cls]
+
+
 class LedgerAccount(Base):
     __tablename__ = "ledger_accounts"
 
@@ -47,7 +51,7 @@ class PostingRow(Base):
             Direction,
             native_enum=False,
             create_constraint=True,
-            values_callable=lambda e: [m.value for m in e],
+            values_callable=_direction_enum_values,
             length=3,
         )
     )

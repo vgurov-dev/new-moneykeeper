@@ -5,8 +5,10 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+import app.modules.auth.models  # noqa: F401
 import app.modules.example.models  # noqa: F401
 import app.modules.ledger.models  # noqa: F401
+import app.modules.users.models  # noqa: F401
 from alembic import context
 from app.core.db import Base
 from app.core.settings import get_settings

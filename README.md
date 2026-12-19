@@ -9,7 +9,7 @@ Personal-finance app rebuild on the **SDLC Python + FastAPI** process kit.
 | `templates/app/` | Active FastAPI application skeleton (dev/stand) |
 | `legacy/` | Original Flask Moneykeeper — reference only |
 | `.cursor/` | Cursor agents, skills, rules, install/preflight |
-| `docs/` | Pipeline, gates, architecture |
+| `docs/` | Pipeline, gates, architecture; [структура проекта](docs/project-structure.md) |
 | `scripts/` | Kit validation and CI helpers |
 | `project-profile.yaml` | Stack profile (postgres, alembic, compose, llm off) |
 
