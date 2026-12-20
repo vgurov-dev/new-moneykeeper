@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate Layer 1 paths and Cursor frontmatter."""
+
 from __future__ import annotations
 
 import argparse
@@ -36,7 +37,7 @@ def load_frontmatter(path: Path) -> dict:
         raise ValueError(f"missing frontmatter: {path}")
     data = yaml.safe_load(m.group(1))
     if not isinstance(data, dict):
-        raise ValueError(f"frontmatter not a mapping: {path}")
+        raise TypeError(f"frontmatter not a mapping: {path}")
     return data
 
 
@@ -45,7 +46,9 @@ def skill_refs_in_docs() -> list[tuple[Path, str]]:
     for p in ROOT.rglob("*.md"):
         if "node_modules" in p.parts:
             continue
-        for m in re.finditer(r"\.cursor/skills/([a-z0-9-]+)", p.read_text(encoding="utf-8", errors="ignore")):
+        for m in re.finditer(
+            r"\.cursor/skills/([a-z0-9-]+)", p.read_text(encoding="utf-8", errors="ignore")
+        ):
             refs.append((p, m.group(1)))
     return refs
 
@@ -58,9 +61,8 @@ def validate(*, llm_required: bool = False) -> list[str]:
     for rel in manifest_paths():
         full = ROOT / rel
         if rel.startswith("templates/app/"):
-            if rel == "templates/app/":
-                if not full.is_dir():
-                    errors.append(f"missing directory: {rel}")
+            if rel == "templates/app/" and not full.is_dir():
+                errors.append(f"missing directory: {rel}")
             continue
         if not full.exists():
             if rel.startswith(".cursor/skills/") and "llm-" in rel and not llm_required:

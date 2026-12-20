@@ -11,7 +11,9 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-_spec = importlib.util.spec_from_file_location("cmr_test", REPO / "scripts/ci/check-model-routing.py")
+_spec = importlib.util.spec_from_file_location(
+    "cmr_test", REPO / "scripts/ci/check-model-routing.py"
+)
 assert _spec and _spec.loader
 cmr = importlib.util.module_from_spec(_spec)
 sys.modules["cmr_test"] = cmr
@@ -45,7 +47,10 @@ class ModelRoutingTest(unittest.TestCase):
     def agent(self, name: str, model: str | None) -> Path:
         p = self.root / f".cursor/agents/{name}.md"
         line = f"model: {model}\n" if model else ""
-        p.write_text(f"---\nname: {name}\ndescription: A role, kept as is.\n{line}---\n\nbody\n", encoding="utf-8")
+        p.write_text(
+            f"---\nname: {name}\ndescription: A role, kept as is.\n{line}---\n\nbody\n",
+            encoding="utf-8",
+        )
         return p
 
     def test_clean_tree(self) -> None:
@@ -63,10 +68,15 @@ class ModelRoutingTest(unittest.TestCase):
         before = p.read_text(encoding="utf-8")
         self.assertEqual(cmr.check(self.root, apply=True), [])
         after = p.read_text(encoding="utf-8")
-        self.assertEqual(after, before.replace("model: composer-2.5\n", "model: composer-2.5[fast=false]\n"))
+        self.assertEqual(
+            after, before.replace("model: composer-2.5\n", "model: composer-2.5[fast=false]\n")
+        )
         self.agent("a-dev", None)
         self.assertEqual(cmr.check(self.root, apply=True), [])
-        self.assertIn("name: a-dev\nmodel: composer-2.5[fast=false]\n", (self.root / ".cursor/agents/a-dev.md").read_text(encoding="utf-8"))
+        self.assertIn(
+            "name: a-dev\nmodel: composer-2.5[fast=false]\n",
+            (self.root / ".cursor/agents/a-dev.md").read_text(encoding="utf-8"),
+        )
 
     def test_bare_preset_value_fails(self) -> None:
         self.cfg(CFG.replace('"composer-2.5[fast=false]"', "composer-2.5"))
@@ -81,11 +91,24 @@ class ModelRoutingTest(unittest.TestCase):
             cmr.check(self.root, preset="missing")
 
     def test_model_errors(self) -> None:
-        ok = ("inherit", "composer-2.5[fast=false]", "grok-4.7[reasoning_effort=high,fast=false]",
-              "grok-4.7[fast=false]", "grok-4.6[effort=high,fast=false]", "claude-opus-5-5[fast=false]",
-              "claude-opus-5-5[effort=high,fast=false]", "claude-opus-5[fast=false]", "claude-opus-4-7[fast=false]",
-              "claude-fable-5-2[effort=low,fast=false]", "claude-sonnet-5-5", "claude-sonnet-5-5[reasoning_effort=high]",
-              "claude-haiku-5-5", "claude-opus-4-8", "claude-fable-5-1", "deepseek-local")
+        ok = (
+            "inherit",
+            "composer-2.5[fast=false]",
+            "grok-4.7[reasoning_effort=high,fast=false]",
+            "grok-4.7[fast=false]",
+            "grok-4.6[effort=high,fast=false]",
+            "claude-opus-5-5[fast=false]",
+            "claude-opus-5-5[effort=high,fast=false]",
+            "claude-opus-5[fast=false]",
+            "claude-opus-4-7[fast=false]",
+            "claude-fable-5-2[effort=low,fast=false]",
+            "claude-sonnet-5-5",
+            "claude-sonnet-5-5[reasoning_effort=high]",
+            "claude-haiku-5-5",
+            "claude-opus-4-8",
+            "claude-fable-5-1",
+            "deepseek-local",
+        )
         for m in ok:
             self.assertEqual(cmr.model_errors(m), [], m)
         bad = {
@@ -118,7 +141,7 @@ class ModelRoutingTest(unittest.TestCase):
     def test_repo_is_consistent(self) -> None:
         self.assertEqual(cmr.check(REPO), [])
         for p in sorted((REPO / ".cursor/agents").glob("*.md")):
-            m = re.search(r"^model: (.+)$", p.read_text(encoding="utf-8"), re.M)
+            m = re.search(r"^model: (.+)$", p.read_text(encoding="utf-8"), re.MULTILINE)
             self.assertIsNotNone(m, p.name)
             self.assertEqual(cmr.model_errors(m.group(1).strip()), [], p.name)
 

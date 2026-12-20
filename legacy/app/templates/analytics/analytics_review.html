@@ -292,14 +292,14 @@
     }
 
     // Colors for Chart Js
-    const COLORS = ['rgb(75, 192, 192)', 'rgb(255, 205, 86)', 'rgb(255, 159, 64)', 'rgb(54, 162, 235)', 
-    'rgb(153, 102, 255)', 'rgb(201, 203, 207)', 'rgb(255, 99, 132)', 'rgb(179, 224, 255)', 'rgb(102, 255, 102)', 
+    const COLORS = ['rgb(75, 192, 192)', 'rgb(255, 205, 86)', 'rgb(255, 159, 64)', 'rgb(54, 162, 235)',
+    'rgb(153, 102, 255)', 'rgb(201, 203, 207)', 'rgb(255, 99, 132)', 'rgb(179, 224, 255)', 'rgb(102, 255, 102)',
     'rgb(51, 0, 153)', 'rgb(204, 255, 102)'];
 
     const data = JSON.parse({{charts_preview | tojson}});
     const income_data = data.income;
     try {
-        var colorsInd = 0, 
+        var colorsInd = 0,
             colorsLen = COLORS.length - 1;
 
         income_data['datasets'].forEach(element => {
@@ -308,7 +308,7 @@
                 colorsInd = 0
             } else {
                 colorsInd++;
-            }  
+            }
         });
     } catch {
 
@@ -346,7 +346,7 @@
                 colorsInd = 0
             } else {
                 colorsInd++;
-            }  
+            }
         });
     } catch {
 
@@ -385,7 +385,7 @@
         const sumPanel = document.getElementById('sumPanel');
         const sumElement = document.getElementById('selectedSum');
         const countElement = document.getElementById('selectedCount');
-        
+
         if (selectedRows.size > 0) {
             sumPanel.classList.add('visible');
             sumElement.textContent = selectedSum.toFixed(2);
@@ -398,20 +398,20 @@
     function toggleRowSelection(row) {
         try {
             if (!row || !row.cells || row.cells.length < 2) return;
-            
+
             // Get the table type to determine which cell contains the value
             const table = row.closest('table');
             if (!table) return;
-            
+
             const tableType = table.getAttribute('data-table-type');
             const valueCellIndex = (tableType === 'required-costs' || tableType === 'optional-costs') ? 1 : 2;
-            
+
             const valueText = row.cells[valueCellIndex].textContent;
             if (!valueText) return;
-            
+
             const value = parseFloat(valueText);
             if (isNaN(value)) return;
-            
+
             if (row.classList.contains('selected')) {
                 row.classList.remove('selected');
                 selectedRows.delete(row);
@@ -421,7 +421,7 @@
                 selectedRows.add(row);
                 selectedSum += value;
             }
-            
+
             updateSumPanel();
         } catch (error) {
             console.error('Error toggling row selection:', error);
@@ -464,12 +464,12 @@
 
             headers.forEach(header => {
                 if (!header || !header.textContent) return;
-                
+
                 const headerText = header.textContent.trim();
                 if (tableHeaders[headerText]) {
                     const card = header.closest('.card');
                     if (!card) return;
-                    
+
                     const table = card.querySelector('table');
                     if (table) {
                         table.setAttribute('data-table-type', tableHeaders[headerText]);

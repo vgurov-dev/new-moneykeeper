@@ -336,11 +336,11 @@ def periodical_payments():
 def batch_update_dates():
     if not request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return jsonify({'error': 'Invalid request'}), 400
-        
+
     data = request.get_json()
     transaction_ids = data.get('transaction_ids', [])
     new_date = data.get('new_date')
-    
+
     if not transaction_ids or not new_date:
         return jsonify({'error': 'Missing required data'}), 400
 
@@ -362,9 +362,9 @@ def batch_update_dates():
             {Transaction.transaction_date: new_date},
             synchronize_session=False
         )
-        
+
         db.session.commit()
-        
+
         return jsonify({
             'success': True,
             'updated_count': updated_count

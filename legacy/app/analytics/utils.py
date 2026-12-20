@@ -32,4 +32,3 @@ class ReportViewUtils:
         elif report_type == ReportType.PURCHASE_REPORT:
             return TrxPurchaseReport
         raise NotImplementedError(f'There is no report {report_type}')
-

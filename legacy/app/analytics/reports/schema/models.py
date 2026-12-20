@@ -37,7 +37,7 @@ class ReportConfigMetadataSchema:
     CONTENT = {
         "type": "object",
         "properties": {
-            
+
         }
     }
 

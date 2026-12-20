@@ -5,7 +5,15 @@ description = "Tooling dependencies for kit CI scripts"
 requires-python = ">=3.12"
 dependencies = [
   "pyyaml>=6.0.2",
+  "ruff>=0.17",
+  "pre-commit>=4.7",
+  "pytest>=8",
 ]
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["legacy"]

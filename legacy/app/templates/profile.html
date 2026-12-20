@@ -62,7 +62,7 @@
                     <tr>
                         <td>
                             <div class="form-check">
-                                <input class="form-check-input transaction-checkbox" type="checkbox" 
+                                <input class="form-check-input transaction-checkbox" type="checkbox"
                                        data-transaction-id="{{ trn.id }}"
                                        data-purchase-id="{{ trn.purchase_id }}"
                                        data-value="{{ trn.value }}">
@@ -107,7 +107,7 @@
                     <tr>
                         <td>
                             <div class="form-check">
-                                <input class="form-check-input comment-checkbox" type="checkbox" 
+                                <input class="form-check-input comment-checkbox" type="checkbox"
                                        data-comment-id="{{ comment.id }}"
                                        {% if comment.user_id == current_user.id %}data-owner="true"{% endif %}>
                             </div>
@@ -130,13 +130,13 @@
                         <td>
                             {% if comment.user_id == current_user.id %}
                             <div class="btn-group">
-                                <button class="btn btn-sm btn-outline-primary edit-comment" 
+                                <button class="btn btn-sm btn-outline-primary edit-comment"
                                         data-comment-id="{{ comment.id }}"
                                         data-transaction-id="{{ comment.transaction_id }}"
                                         data-comment-content="{{ comment.content }}">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button class="btn btn-sm btn-outline-danger delete-comment" 
+                                <button class="btn btn-sm btn-outline-danger delete-comment"
                                         data-comment-id="{{ comment.id }}"
                                         data-transaction-id="{{ comment.transaction_id }}">
                                     <i class="fas fa-trash-alt"></i>
@@ -193,9 +193,9 @@
                 <div id="editTransactionDateError" class="alert alert-danger d-none"></div>
                 <div class="form-group">
                     <label for="newTransactionDate">New Transaction Date (YYYY-MM-DD)</label>
-                    <input type="text" 
-                           class="form-control" 
-                           id="newTransactionDate" 
+                    <input type="text"
+                           class="form-control"
+                           id="newTransactionDate"
                            placeholder="2025-01-01"
                            pattern="\d{4}-\d{2}-\d{2}"
                            maxlength="10"
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const toast = document.getElementById('deleteToast');
         const header = toast.querySelector('.toast-header');
         const icon = header.querySelector('i');
-        
+
         // Update icon and color based on message type
         if (isError) {
             icon.className = 'fas fa-exclamation-circle me-2 text-danger';
@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', function() {
             icon.className = 'fas fa-check-circle me-2 text-success';
             header.className = 'toast-header bg-success text-white';
         }
-        
+
         toastBody.textContent = message;
         const bsToast = new bootstrap.Toast(toast);
         bsToast.show();
@@ -288,11 +288,11 @@ document.addEventListener('DOMContentLoaded', function() {
             currentEditCommentId = this.dataset.commentId;
             currentEditTransactionId = this.dataset.transactionId;
             const content = this.dataset.commentContent;
-            
+
             editCommentContent.value = content;
             editCommentError.classList.add('d-none');
             editCommentError.textContent = '';
-            
+
             $(editCommentModal).modal('show');
         });
     });
@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Update the comment in the table
             const commentRow = document.querySelector(`.edit-comment[data-comment-id="${currentEditCommentId}"]`).closest('tr');
             const commentContent = commentRow.querySelector('.comment-content');
-            
+
             if (content.length > 100) {
                 commentContent.innerHTML = `
                     <span class="comment-preview">${content.substring(0, 100)}...</span>
@@ -336,11 +336,11 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 commentContent.textContent = content;
             }
-            
+
             // Update the data attribute for future edits
             const editButton = commentRow.querySelector('.edit-comment');
             editButton.dataset.commentContent = content;
-            
+
             $(editCommentModal).modal('hide');
         })
         .catch(error => {
@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (confirm('Are you sure you want to delete this comment?')) {
                 const commentId = this.dataset.commentId;
                 const transactionId = this.dataset.transactionId;
-                
+
                 fetch(`{{ url_for('transactions.delete_comment', transaction_id=0, comment_id=0) }}`.replace('0', transactionId).replace('0', commentId), {
                     method: 'DELETE',
                     headers: {
@@ -404,7 +404,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateBatchDeleteButton() {
         const ownerCheckboxes = document.querySelectorAll('.comment-checkbox[data-owner="true"]');
         selectedCount = Array.from(ownerCheckboxes).filter(cb => cb.checked).length;
-        
+
         batchDeleteBtn.disabled = selectedCount === 0;
         selectedCountSpan.textContent = selectedCount;
     }
@@ -413,11 +413,11 @@ document.addEventListener('DOMContentLoaded', function() {
     selectAllCheckbox.addEventListener('change', function() {
         const ownerCheckboxes = document.querySelectorAll('.comment-checkbox[data-owner="true"]');
         const isChecked = this.checked;
-        
+
         ownerCheckboxes.forEach(checkbox => {
             checkbox.checked = isChecked;
         });
-        
+
         updateBatchDeleteButton();
     });
 
@@ -428,10 +428,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const ownerCheckboxes = document.querySelectorAll('.comment-checkbox[data-owner="true"]');
             const allChecked = Array.from(ownerCheckboxes).every(cb => cb.checked);
             const someChecked = Array.from(ownerCheckboxes).some(cb => cb.checked);
-            
+
             selectAllCheckbox.checked = allChecked;
             selectAllCheckbox.indeterminate = someChecked && !allChecked;
-            
+
             updateBatchDeleteButton();
         });
     });
@@ -440,9 +440,9 @@ document.addEventListener('DOMContentLoaded', function() {
     batchDeleteBtn.addEventListener('click', function() {
         const selectedComments = Array.from(document.querySelectorAll('.comment-checkbox[data-owner="true"]:checked'))
             .map(checkbox => checkbox.dataset.commentId);
-        
+
         if (selectedComments.length === 0) return;
-        
+
         if (confirm(`Are you sure you want to delete ${selectedComments.length} comments?`)) {
             this.disabled = true;
             this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...';
@@ -467,12 +467,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     const row = document.querySelector(`.comment-checkbox[data-comment-id="${commentId}"]`).closest('tr');
                     row.remove();
                 });
-                
+
                 // Reset checkboxes and button
                 selectAllCheckbox.checked = false;
                 selectAllCheckbox.indeterminate = false;
                 updateBatchDeleteButton();
-                
+
                 // Show success toast
                 showToast(`Successfully deleted ${data.deleted_count} comments`);
             })
@@ -501,7 +501,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateBatchEditButton() {
         const checkedTransactions = document.querySelectorAll('.transaction-checkbox:checked');
         selectedTransactions = checkedTransactions.length;
-        
+
         batchEditDateBtn.disabled = selectedTransactions === 0;
         selectedTransactionsCount.textContent = selectedTransactions;
     }
@@ -510,11 +510,11 @@ document.addEventListener('DOMContentLoaded', function() {
     selectAllTransactions.addEventListener('change', function() {
         const transactionCheckboxes = document.querySelectorAll('.transaction-checkbox');
         const isChecked = this.checked;
-        
+
         transactionCheckboxes.forEach(checkbox => {
             checkbox.checked = isChecked;
         });
-        
+
         updateBatchEditButton();
     });
 
@@ -524,10 +524,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const transactionCheckboxes = document.querySelectorAll('.transaction-checkbox');
             const allChecked = Array.from(transactionCheckboxes).every(cb => cb.checked);
             const someChecked = Array.from(transactionCheckboxes).some(cb => cb.checked);
-            
+
             selectAllTransactions.checked = allChecked;
             selectAllTransactions.indeterminate = someChecked && !allChecked;
-            
+
             updateBatchEditButton();
         });
     });
@@ -557,19 +557,19 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle batch edit date button
     batchEditDateBtn.addEventListener('click', function() {
         const selectedTransactions = document.querySelectorAll('.transaction-checkbox:checked');
-        
+
         if (selectedTransactions.length === 0) return;
-        
+
         // Set today's date as default in YYYY-MM-DD format
         const today = new Date();
         const year = today.getFullYear();
         const month = String(today.getMonth() + 1).padStart(2, '0');
         const day = String(today.getDate()).padStart(2, '0');
         newTransactionDate.value = `${year}-${month}-${day}`;
-        
+
         editTransactionDateError.classList.add('d-none');
         editTransactionDateError.textContent = '';
-        
+
         const modal = new bootstrap.Modal(editTransactionDateModal);
         modal.show();
     });
@@ -577,10 +577,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add input validation for date format
     newTransactionDate.addEventListener('input', function(e) {
         let value = e.target.value;
-        
+
         // Remove any non-digit characters except hyphens
         value = value.replace(/[^\d-]/g, '');
-        
+
         // Ensure proper format as user types
         if (value.length > 0) {
             // Add hyphen after year if not present
@@ -592,12 +592,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 value = value.slice(0, 7) + '-' + value.slice(7);
             }
         }
-        
+
         // Limit to YYYY-MM-DD format
         if (value.length > 10) {
             value = value.slice(0, 10);
         }
-        
+
         e.target.value = value;
     });
 
@@ -662,12 +662,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 const dateCell = row.querySelector('td:nth-child(4)');
                 dateCell.textContent = newDate;
             });
-            
+
             // Reset checkboxes and button
             selectAllTransactions.checked = false;
             selectAllTransactions.indeterminate = false;
             updateBatchEditButton();
-            
+
             // Close modal and show success message
             $(editTransactionDateModal).modal('hide');
             showToast(`Successfully updated ${data.updated_count} transaction dates`);

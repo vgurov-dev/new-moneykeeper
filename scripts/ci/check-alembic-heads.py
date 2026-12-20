@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Ensure single Alembic head in app migrations."""
+
 from __future__ import annotations
 
 import subprocess
