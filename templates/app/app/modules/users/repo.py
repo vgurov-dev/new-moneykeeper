@@ -21,3 +21,8 @@ class UserRepo:
         self._s.add(user)
         await self._s.flush()
         return user
+
+    async def save(self, user: User) -> User:
+        self._s.add(user)
+        await self._s.flush()
+        return user

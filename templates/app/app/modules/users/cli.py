@@ -4,13 +4,14 @@ import getpass
 import sys
 
 from app.core.db import SessionLocal
+from app.modules.users.deps import get_secret_box
 from app.modules.users.repo import UserRepo
 from app.modules.users.service import UserService
 
 
 async def _create(email: str, password: str) -> None:
     async with SessionLocal() as s, s.begin():
-        await UserService(UserRepo(s)).create(email, password)
+        await UserService(UserRepo(s), get_secret_box()).create(email, password)
 
 
 def main() -> None:

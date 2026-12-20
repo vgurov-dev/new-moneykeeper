@@ -4,19 +4,20 @@ from fastapi import Cookie, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import get_session
-from app.modules.auth.repo import SessionRepo
+from app.modules.auth.repo import PreSessionRepo, SessionRepo
 from app.modules.auth.service import AuthService
+from app.modules.users.deps import UserServiceDep
 from app.modules.users.models import User
-from app.modules.users.repo import UserRepo
-from app.modules.users.service import UserService
 
 COOKIE_NAME = "session"
+PREAUTH_COOKIE_NAME = "preauth"
 
 
 def get_auth_service(
     session: Annotated[AsyncSession, Depends(get_session)],
+    users: UserServiceDep,
 ) -> AuthService:
-    return AuthService(UserService(UserRepo(session)), SessionRepo(session))
+    return AuthService(users, SessionRepo(session), PreSessionRepo(session))
 
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]

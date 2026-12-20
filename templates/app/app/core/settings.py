@@ -25,6 +25,9 @@ class Settings(BaseSettings):
 
     api_title: str = "Example API"
     cookie_secure: bool = False  # True in production (HTTPS)
+    # Ordered Fernet keys for TOTP seed at rest (first encrypts). See ADR-0003 / ADR-0004.
+    fernet_keys: list[SecretStr] = Field(default_factory=lambda: list[SecretStr]())
+    totp_issuer: str = "Moneykeeper"
     log_level: str = "INFO"
     llm_enabled: bool = False
     openai_api_key: SecretStr | None = None

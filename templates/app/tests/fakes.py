@@ -16,3 +16,7 @@ class FakeUserRepo:
 
     async def get_by_id(self, user_id: uuid.UUID) -> User | None:
         return next((u for u in self.items.values() if u.id == user_id), None)
+
+    async def save(self, user: User) -> User:
+        self.items[user.email] = user
+        return user
